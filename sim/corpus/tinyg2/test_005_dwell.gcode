@@ -1,0 +1,34 @@
+(source: TinyG2 tests/test_005_dwell.h, array test_dwell)
+(MSG**** Dwell Test [v1] ****)
+g00g17g21g90
+g55
+g0x0y0
+f500
+g0x10
+g4p1
+g0x20
+g4p1
+g0x10
+g4p1
+g0x00
+g4p1
+y5
+g54
+g0x0y0
+m3
+g4p1
+g0x10y10
+m5
+g4p1
+g0x20y20
+m4
+g4p1
+g0x30y30
+m8
+g4p1
+g0x40y40
+m9
+g4p1
+g0x50y50
+g0x0y0
+m30

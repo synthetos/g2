@@ -1,0 +1,66 @@
+name: g2core-sim
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install host compiler
+        run: sudo apt-get update && sudo apt-get install -y g++-multilib
+      - name: Build g2core-sim
+        run: python3 sim/scripts/ci.py build --jobs 4
+      - name: Test the simulator and checkers
+        run: python3 sim/scripts/ci.py tests
+      - name: Run every corpus program
+        id: run
+        run: python3 sim/scripts/ci.py run --jobs 4
+      - name: Compare main recordings
+        if: always() && steps.run.outcome == 'success'
+        run: python3 sim/scripts/ci.py compare
+      - name: Check motion limits and known failures
+        if: always() && steps.run.outcome == 'success'
+        run: python3 sim/scripts/ci.py limits
+      - name: Retain captures and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: g2core-sim-regression
+          path: sim/build/ci/
+          retention-days: 7
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Existing firmware defects need triage; sanitizer findings stay visible without gating a PR yet.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install host compiler
+        run: sudo apt-get update && sudo apt-get install -y g++-multilib
+      - name: Build with address and undefined-behavior sanitizers
+        run: make -C sim -j4 BUILD=build-sanitize SANITIZE=address,undefined
+      - name: Run every program under sanitizers
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: >-
+          python3 sim/scripts/recordings.py run --no-build --jobs 4
+          --binary sim/build-sanitize/g2core-sim --output sim/build/sanitizers
+      - name: Retain sanitizer diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: g2core-sim-sanitizers
+          path: sim/build/sanitizers/
+          retention-days: 7
