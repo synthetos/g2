@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_cycles.h - the cycles trace (--trace-cycles FILE): every call into the homing and probing cycles
  * (cycle_homing.cpp, cycle_probing.cpp) from another module, every call they make out, and how the canonical

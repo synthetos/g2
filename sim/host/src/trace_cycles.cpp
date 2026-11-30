@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_cycles.cpp - the cycles trace (see trace_cycles.h).
  */

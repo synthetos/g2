@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * temperature_stub.cpp - host stand-in (g2core simulator) for temperature.cpp, which drives heater and fan
  * hardware (PWM FETs, thermistor ADCs). The harness has no heaters: settings read back as zero and accept

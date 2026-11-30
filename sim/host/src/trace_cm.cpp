@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_cm.cpp - the canonical-machine trace (see trace_cm.h): state flattening, diffs, entry and call records.
  */

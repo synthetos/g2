@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * main.cpp - the g2core simulator driver: runs one corpus program through g2core's real controller, planner,
  * executor and stepper on a simulated clock, and records what they produce (recorder.h).

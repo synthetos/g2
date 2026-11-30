@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Regression-driver failures must stay visible; reference writes are deliberate and reproducible."""
 import gzip
 import json

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * recorder.h - the g2core simulator's output: one JSON object per line (see docs/simulator.md).
  *

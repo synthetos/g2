@@ -128,3 +128,10 @@ transcendental implementations. This controls host-library and intermediate-prec
 not a claim of bit-for-bit agreement with every firmware compiler and board math library. The implementation
 document describes the hardware stand-ins and known deviations. The simulator does not modify the motion
 sources to run them on the host.
+
+## Source notices
+
+Simulator code follows the repository's GPLv2 license; see [the project license](../LICENSE) and
+[GPLv2 text](../g2core/LICENSE-gpl-2.0.txt). Adapted g2core/Motate portions retain their original copyright
+and component exceptions in the relevant files. `host/src/libm_musl.cpp` retains the original
+Sun/FreeBSD permission notice. Imported corpus files identify their TinyG2 source in their first comment.

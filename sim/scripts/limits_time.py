@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Generate and reverse identical geometric paths; run either simulator without a shell."""
 import math
 import json

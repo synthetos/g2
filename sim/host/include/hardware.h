@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * hardware.h - host stand-in for board/gquintic/hardware.h (BOARD=gquintic-g) in the g2core simulator.
  *

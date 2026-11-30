@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Recording-only motion invariants; no planner implementation is used to predict motion.
 
 Directions use raw, fractional st divided by configured motor steps/unit, normalized over

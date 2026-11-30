@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * config_dump.cpp - --dump-config FILE: g2core's configuration table (cfgArray) as built, one JSON line per row.
  *

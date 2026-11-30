@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Constructed physical examples and honest expected-failure bookkeeping."""
 import copy
 import math

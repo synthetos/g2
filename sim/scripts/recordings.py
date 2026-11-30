@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Run g2core-sim, compare main recordings, or regenerate references deliberately.
 
 Normal runs emit main JSONL and metadata only. Optional seam traces are available

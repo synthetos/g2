@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
 """Summarize distinct sanitizer reports and compare the reviewed set (a nonblocking CI job)."""
 import argparse
 import json

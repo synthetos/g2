@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* Undefined upstream base-class methods are normally optimized away: concrete hardware and
  * kinematics classes override them. Instrumented constructors retain the base vtables.
  * Supply fail-fast definitions only for the sanitizer build, never silent substitute behavior.

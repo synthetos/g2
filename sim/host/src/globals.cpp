@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * globals.cpp - what g2core's main.cpp defines besides setup()/loop() (g2core simulator).
  */

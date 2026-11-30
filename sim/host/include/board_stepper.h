@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * board_stepper.h - host stand-in (g2core simulator) for board/gquintic/board_stepper.h. The board declares its
  * Trinamic driver objects here; on the host, motor_1..motor_5 are recording HostMotors (host_motor.h).

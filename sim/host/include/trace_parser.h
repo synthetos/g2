@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_parser.h - the parser trace (--trace-parser FILE): what gcode_parser.cpp asks of the rest of g2core.
  *

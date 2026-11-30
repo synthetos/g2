@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * board_gpio.h - host stand-in (g2core simulator) for board/gquintic/board_gpio.h (revision D, as gquintic-g).
  *

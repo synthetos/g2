@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * board_hardware.cpp - host board (g2core simulator), derived from board/gquintic/0_hardware.cpp for gquintic-g
  * (no laser, no pressure sensor). The spindle is g2core's real ESCSpindle on the board's default outputs;

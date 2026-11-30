@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Streaming join and lifecycle checks, including settings changes sharing a prep tick."""
 import json
 from pathlib import Path

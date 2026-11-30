@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 #ifndef SIM_FORMAT_H
 #define SIM_FORMAT_H
 #include <string>

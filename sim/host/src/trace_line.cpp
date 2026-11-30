@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_line.cpp - argument rendering shared by the seam traces (see trace_line.h).
  */

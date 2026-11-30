@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* Read-only segment lifecycle observation. Prep timestamps are NOT execution timestamps.
  * Observe after each simulated interrupt and external load request; the private runtime
  * counter is made link-visible with objcopy, as the harness already does for command callbacks.

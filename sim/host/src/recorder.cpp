@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * recorder.cpp - writes the main recording (recorder.h) and intercepts the executor -> stepper calls.
  *

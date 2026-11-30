@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Settings sidecar integration: runtime state, ordered changes, and unchanged main output."""
 import json
 from pathlib import Path

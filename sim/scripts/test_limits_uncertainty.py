@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Quantisation examples constructed by rounding the same absolute-position subtraction as g2core."""
 import math
 import unittest

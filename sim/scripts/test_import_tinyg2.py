@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Unit tests for import_tinyg2.py (run: python3 -m unittest discover scripts)."""
 import tempfile
 import unittest

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * board_gpio.cpp - host board pins (g2core simulator), mirroring board/gquintic/board_gpio.cpp (revision D) with
  * the simulated pins of host_gpio.h. Constructor arguments are the board file's.

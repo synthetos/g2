@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * switches.h - simulated switches for homing, probing and limits.
  *

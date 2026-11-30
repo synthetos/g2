@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * format.cpp - JSON primitives and symbol names for configuration exports and developer traces.
  */

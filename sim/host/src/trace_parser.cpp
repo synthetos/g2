@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_parser.cpp - the parser trace (see trace_parser.h): the entry hooks and the line writer.
  *

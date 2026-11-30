@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * trace_line.h - shared pieces of the seam traces (parser trace, canonical-machine trace).
  *

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Tests for the g2core simulator's own code (run: python3 -m unittest discover scripts; needs the built harness).
 
 - recordings.py helpers (summaries, compressed recordings);

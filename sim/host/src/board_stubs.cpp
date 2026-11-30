@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /*
  * board_stubs.cpp - the host board (g2core simulator): the objects board/gquintic and main.cpp define on the
  * board, as recorders or no-ops.
