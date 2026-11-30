@@ -37,16 +37,19 @@
 #include "switches.h"
 #include "recorder.h"
 #include "meta_record.h"
+#ifdef G2_SIM_TRACES
 #include "trace_parser.h"
 #include "trace_cm.h"
 #include "trace_cycles.h"
 #include "trace_planner.h"
+#endif
 #include "spindle.h"
 #include "stepper.h"
 #include "temperature.h"
 #include "xio.h"
 
 #include <cstdlib>
+#include <initializer_list>
 #include <cstring>
 
 extern dda_timer_type dda_timer;
@@ -87,8 +90,10 @@ void tick() {
 }
 
 [[noreturn]] void end_run(int code) {
+#ifdef G2_SIM_TRACES
     ltrace::close();
     ytrace::close();
+#endif
     rec::finish();
     meta_record::close();
     fflush(out);
@@ -178,6 +183,12 @@ int main(int argc, char **argv) {
         }
     }
     if (!program) { usage(); }
+#ifndef G2_SIM_TRACES
+    if (ptrace_path || ctrace_path || ltrace_path || ytrace_path) {
+        fprintf(stderr, "g2core-sim: seam traces require make -C sim traces and sim/build-traces/g2core-sim\n");
+        return 2;
+    }
+#endif
     for (const char *path : {setup_path, program}) {
         if (path && !xio_host_load(path)) {
             fprintf(stderr, "g2core-sim: cannot read %s\n", path);
@@ -203,6 +214,7 @@ int main(int argc, char **argv) {
         }
         meta_record::open(meta);
     }
+#ifdef G2_SIM_TRACES
     if (ptrace_path) {
         FILE *pt = fopen(ptrace_path, "w");
         if (!pt) {
@@ -235,6 +247,7 @@ int main(int argc, char **argv) {
         }
         ltrace::open(lt);
     }
+#endif
     auto base = [](const char *p) { return p ? (strrchr(p, '/') ? strrchr(p, '/') + 1 : p) : ""; };
     char header[512];
     snprintf(header, sizeof(header),

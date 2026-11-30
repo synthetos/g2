@@ -14,9 +14,11 @@
 #include "g2core.h"
 #include "planner.h"
 #include "recorder.h"
+#ifdef G2_SIM_TRACES
 #include "trace_cm.h"
 #include "trace_planner.h"
 #include "trace_line.h"
+#endif
 
 void sim_spin_tick();  // main.cpp
 
@@ -27,14 +29,18 @@ static bool spin_aware_is_full(const mpPlanner_t *mp, uint64_t &last_full_tick);
 
 bool wrap_mp_planner_is_full(const mpPlanner_t *mp) {
     static uint64_t last_full_tick = UINT64_MAX;
+#ifdef G2_SIM_TRACES
     const bool ci = ctrace::import_recording();  // the canonical-machine trace records this call
     if (ci) { ctrace::begin_import(); }
+#endif
     const bool full = spin_aware_is_full(mp, last_full_tick);
+#ifdef G2_SIM_TRACES
     if (ci) {
         trace::Line args;
         args.planner(mp);
         ctrace::end_import("mp_planner_is_full", args.str(), full ? "1" : "0");
     }
+#endif
     return full;
 }
 
@@ -52,6 +58,7 @@ static bool spin_aware_is_full(const mpPlanner_t *mp, uint64_t &last_full_tick) 
 
 // --- the stepper's environment, for the planner trace (trace_planner.h "busy" and "load" records) ---
 
+#ifdef G2_SIM_TRACES
 bool real_is_a_toolhead_busy() asm("__real__Z18is_a_toolhead_busyv");
 bool wrap_is_a_toolhead_busy() asm("__wrap__Z18is_a_toolhead_busyv");
 bool wrap_is_a_toolhead_busy() {
@@ -62,10 +69,14 @@ bool wrap_is_a_toolhead_busy() {
     return busy;
 }
 
+#endif
+
 void real_st_request_load_move() asm("__real__Z20st_request_load_movev");
 void wrap_st_request_load_move() asm("__wrap__Z20st_request_load_movev");
 void wrap_st_request_load_move() {
+#ifdef G2_SIM_TRACES
     ltrace::note("load");
+#endif
     real_st_request_load_move();
     meta_record::observe();
 }

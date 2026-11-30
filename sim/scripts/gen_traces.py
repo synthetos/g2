@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD = ROOT / "build"
+BUILD = ROOT / "build-traces"
 HEADER_DIRS = [ROOT.parent / "g2core", ROOT / "host" / "include"]
 
 CM_UNIT = ["canonical_machine.o", "plan_arc.o"]  # the arc state is part of cmMachine_t

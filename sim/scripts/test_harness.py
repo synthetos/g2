@@ -6,6 +6,7 @@
 """
 import gzip
 import json
+import os
 import re
 import struct
 import subprocess
@@ -17,6 +18,7 @@ import check_hardware_constants as hwc
 import recordings
 
 SETUP = recordings.SETUP
+TRACE_BINARY = Path(os.environ["G2CORE_SIM_TRACES"]) if "G2CORE_SIM_TRACES" in os.environ else None
 
 
 def run_program(text: str) -> list[dict]:
@@ -78,6 +80,12 @@ class HardwareConstants(unittest.TestCase):
 
 @unittest.skipUnless(recordings.BINARY.exists(), "build the harness first (make)")
 class HarnessEndToEnd(unittest.TestCase):
+    def test_normal_binary_rejects_optional_trace_flags(self):
+        result = subprocess.run([str(recordings.BINARY), str(SETUP), "--trace-planner", "unused.jsonl"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("make -C sim traces", result.stderr)
+
     def test_every_line_is_json_with_a_header_and_an_end(self):
         recs = run_program("G21 G90\nG1 X10 F600\n")
         self.assertEqual(recs[0]["t"], "header")
@@ -126,13 +134,13 @@ def run_traced(text: str, option: str = "--trace-parser") -> list[dict]:
     with tempfile.TemporaryDirectory() as d:
         prog, out, trace = Path(d) / "p.gcode", Path(d) / "out.jsonl", Path(d) / "t.jsonl"
         prog.write_text(text)
-        rc = subprocess.run([str(recordings.BINARY), str(prog), "--setup", str(SETUP), "--out", str(out),
+        rc = subprocess.run([str(TRACE_BINARY), str(prog), "--setup", str(SETUP), "--out", str(out),
                              option, str(trace), "--max-seconds", "120"], stderr=subprocess.DEVNULL).returncode
         assert rc == 0, f"harness exit {rc}"
         return [json.loads(line) for line in trace.read_text().splitlines()]
 
 
-@unittest.skipUnless(recordings.BINARY.exists(), "build the harness first (make)")
+@unittest.skipUnless(TRACE_BINARY and TRACE_BINARY.exists(), "optional: make traces and set G2CORE_SIM_TRACES")
 class ParserTrace(unittest.TestCase):
     def test_lines_calls_and_returns_are_recorded_in_order(self):
         recs = run_traced("G1 X1 F600\n")
@@ -158,7 +166,7 @@ class ParserTrace(unittest.TestCase):
                          struct.unpack("f", struct.pack("f", 0.1))[0])
 
 
-@unittest.skipUnless(recordings.BINARY.exists(), "build the harness first (make)")
+@unittest.skipUnless(TRACE_BINARY and TRACE_BINARY.exists(), "optional: make traces and set G2CORE_SIM_TRACES")
 class CanonicalMachineTrace(unittest.TestCase):
     def test_first_record_is_the_full_state_and_entries_balance(self):
         recs = run_traced("G1 X1 F600\n", "--trace-cm")
@@ -217,13 +225,13 @@ def expand(recs: list[dict]) -> list[dict]:
     return out
 
 
-@unittest.skipUnless(recordings.BINARY.exists(), "build the harness first (make)")
+@unittest.skipUnless(TRACE_BINARY and TRACE_BINARY.exists(), "optional: make traces and set G2CORE_SIM_TRACES")
 class PlannerTrace(unittest.TestCase):
     def test_entries_have_ticks_and_segments_match_the_golden(self):
         with tempfile.TemporaryDirectory() as d:
             prog, out, tr = Path(d) / "p.gcode", Path(d) / "out.jsonl", Path(d) / "t.jsonl"
             prog.write_text("G1 X3 F600\nG1 Y2\n")
-            subprocess.run([str(recordings.BINARY), str(prog), "--setup", str(SETUP), "--out", str(out),
+            subprocess.run([str(TRACE_BINARY), str(prog), "--setup", str(SETUP), "--out", str(out),
                             "--trace-planner", str(tr)], check=True, stderr=subprocess.DEVNULL)
             recs = expand([json.loads(x) for x in tr.read_text().splitlines()])
             golden = [json.loads(x) for x in out.read_text().splitlines()]
@@ -243,6 +251,7 @@ class PlannerTrace(unittest.TestCase):
         self.assertTrue({"mp_aline", "mp_exec_move", "mp_planner_callback", "mp_forward_plan"} <= names)
 
 
+@unittest.skipUnless(TRACE_BINARY and TRACE_BINARY.exists(), "optional trace tooling")
 class TraceGenerator(unittest.TestCase):
     def test_return_types_come_from_the_headers(self):
         import gen_traces as gen
@@ -251,7 +260,7 @@ class TraceGenerator(unittest.TestCase):
         self.assertEqual(gen.return_type("mp_get_runtime_velocity"), "float")
         self.assertEqual(gen.return_type("nv_add_object"), "ptr")
 
-    @unittest.skipUnless((recordings.ROOT / "build" / "canonical_machine.o").exists(), "build first")
+    @unittest.skipUnless((recordings.ROOT / "build-traces" / "canonical_machine.o").exists(), "build first")
     def test_sets_cover_the_seams(self):
         import gen_traces as gen
         funcs, roles = gen.sets()

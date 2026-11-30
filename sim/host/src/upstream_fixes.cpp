@@ -14,10 +14,12 @@
  */
 #include "g2core.h"
 #include "planner.h"
+#ifdef G2_SIM_TRACES
 #include "trace_cm.h"
 #include "trace_cycles.h"
 #include "trace_planner.h"
 #include "trace_line.h"
+#endif
 #include "xio.h"  // RX_BUFFER_SIZE
 
 #include <cstddef>
@@ -27,6 +29,7 @@ void real_mp_queue_command(cm_exec_t, float *, bool *) asm("__real__Z16mp_queue_
 
 void wrap_mp_queue_command(cm_exec_t cm_exec, float *value, bool *flag) asm("__wrap__Z16mp_queue_commandPFvPfPbES_S0_");
 
+#ifdef G2_SIM_TRACES
 namespace {
 /// Record a queued command's arrays: only what the caller set (the rest of the six-entry arrays is
 /// uninitialized stack). _exec_select_tool: one value; _exec_coolant_control: one value, two flags (mist,
@@ -90,10 +93,12 @@ void traced_callback(float *value, bool *flag) {
     if (pi) { ltrace::end_import("cm_exec", args.str(), ""); }
 }
 }  // namespace
+#endif
 
 void wrap_mp_queue_command(cm_exec_t cm_exec, float *value, bool *flag) {
     static float zero_values[AXES] = {};
     static bool zero_flags[AXES] = {};
+#ifdef G2_SIM_TRACES
     const bool ci = ctrace::import_recording();
     const bool pe = ltrace::entry_recording();
     const bool yi = ytrace::import_recording();  // homing and probing queue their motion-end callbacks
@@ -108,6 +113,9 @@ void wrap_mp_queue_command(cm_exec_t cm_exec, float *value, bool *flag) {
     if (yi) { ytrace::end_import("mp_queue_command", args.str(), ""); }
     if (ci) { ctrace::end_import("mp_queue_command", args.str(), ""); }
     if (pe) { ltrace::end_entry(""); }
+#else
+    real_mp_queue_command(cm_exec, value ? value : zero_values, flag ? flag : zero_flags);
+#endif
 }
 
 // --- mp_json_command (planner.cpp), with the null arguments fixed as above ---
@@ -136,15 +144,19 @@ void exec_json_command(float *value, bool *flag) asm("_ZL18_exec_json_commandPfP
 
 stat_t wrap_mp_json_command(char *json_string) asm("__wrap__Z15mp_json_commandPc");
 stat_t wrap_mp_json_command(char *json_string) {
+#ifdef G2_SIM_TRACES
     const bool ci = ctrace::import_recording();
     const bool pe = ltrace::entry_recording();
     trace::Line args;
     args.s(json_string);
     if (pe) { ltrace::begin_entry("mp_json_command", args.str()); }
     if (ci) { ctrace::begin_import(); }
+#endif
     jc.write_buffer(json_string);                    // as planner.cpp
     wrap_mp_queue_command(exec_json_command, nullptr, nullptr);
+#ifdef G2_SIM_TRACES
     if (ci) { ctrace::end_import("mp_json_command", args.str(), "0"); }
     if (pe) { ltrace::end_entry("0"); }
+#endif
     return STAT_OK;
 }

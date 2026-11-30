@@ -13,7 +13,7 @@
  */
 #include "g2core.h"
 #include "config.h"
-#include "trace_line.h"
+#include "format.h"
 
 #include <string>
 

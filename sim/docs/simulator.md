@@ -15,7 +15,7 @@ second of machine time); exit 1 means its time limit was reached. Hard resets te
 A successful process must also produce a complete recording ending in `end`.
 
 Only main recordings are committed, as deterministic gzip files. Normal CI captures main recordings
-and metadata, without seam traces. Optional `--trace-*` arguments expose internal calls for debugging;
+and metadata, without seam traces. The optional `make traces` executable accepts `--trace-*` arguments to expose internal calls for debugging;
 those captures can be large and should be streamed when analyzed.
 
 ## Output format (JSON lines)

@@ -6,8 +6,12 @@
  */
 #include "recorder.h"
 #include "meta_record.h"
+#ifdef G2_SIM_TRACES
 #include "trace_line.h"
+#endif
+#ifdef G2_SIM_TRACES
 #include "trace_planner.h"
+#endif
 
 #include <cmath>
 #include <cstring>
@@ -197,6 +201,7 @@ void __real_st_prep_oob_dwell(float) asm("__real__Z25st_prep_out_of_band_dwellf"
 
 stat_t wrap_st_prep_line_s(float v0, float v1, const float steps[], const float fe[], float dt) asm("__wrap__Z12st_prep_lineffPKfS0_f");
 // Each also records into the planner trace when the planner/exec unit makes the call (trace_planner.h).
+#ifdef G2_SIM_TRACES
 namespace {
 struct PlannerCall {
     bool on = ltrace::import_recording();
@@ -209,10 +214,12 @@ struct PlannerCall {
     }
 };
 }  // namespace
+#endif
 
 stat_t wrap_st_prep_line_s(float v0, float v1, const float steps[], const float fe[], float dt) {
     rec::seg_scalar(v0, v1, steps, fe, dt);
-    PlannerCall pc;
+#ifdef G2_SIM_TRACES
+    PlannerCall pc{};
     if (pc.on) {
         pc.args.f(v0);
         pc.args.f(v1);
@@ -220,16 +227,20 @@ stat_t wrap_st_prep_line_s(float v0, float v1, const float steps[], const float 
         pc.args.floats(fe, MOTORS);
         pc.args.f(dt);
     }
+#endif
     stat_t r = __real_st_prep_line_s(v0, v1, steps, fe, dt);
     if (r == STAT_OK) { meta_record::prepared(); }
+#ifdef G2_SIM_TRACES
     pc.end("st_prep_line", std::to_string((long)r));
+#endif
     return r;
 }
 
 stat_t wrap_st_prep_line_v(const float v0[], const float v1[], const float steps[], const float fe[], float dt) asm("__wrap__Z12st_prep_linePKfS0_S0_S0_f");
 stat_t wrap_st_prep_line_v(const float v0[], const float v1[], const float steps[], const float fe[], float dt) {
     rec::seg_vector(v0, v1, steps, fe, dt);
-    PlannerCall pc;
+#ifdef G2_SIM_TRACES
+    PlannerCall pc{};
     if (pc.on) {
         pc.args.floats(v0, MOTORS);
         pc.args.floats(v1, MOTORS);
@@ -237,37 +248,52 @@ stat_t wrap_st_prep_line_v(const float v0[], const float v1[], const float steps
         pc.args.floats(fe, MOTORS);
         pc.args.f(dt);
     }
+#endif
     stat_t r = __real_st_prep_line_v(v0, v1, steps, fe, dt);
     if (r == STAT_OK) { meta_record::prepared(); }
+#ifdef G2_SIM_TRACES
     pc.end("st_prep_line", std::to_string((long)r));
+#endif
     return r;
 }
 
 void wrap_st_prep_dwell(float ms) asm("__wrap__Z13st_prep_dwellf");
 void wrap_st_prep_dwell(float ms) {
     rec::dwell("dwell", ms);
-    PlannerCall pc;
+#ifdef G2_SIM_TRACES
+    PlannerCall pc{};
     if (pc.on) { pc.args.f(ms); }
+#endif
     __real_st_prep_dwell(ms);
+#ifdef G2_SIM_TRACES
     pc.end("st_prep_dwell", "");
+#endif
 }
 
 void wrap_st_prep_oob_dwell(float ms) asm("__wrap__Z25st_prep_out_of_band_dwellf");
 void wrap_st_prep_oob_dwell(float ms) {
     rec::dwell("oobdwell", ms);
-    PlannerCall pc;
+#ifdef G2_SIM_TRACES
+    PlannerCall pc{};
     if (pc.on) { pc.args.f(ms); }
+#endif
     __real_st_prep_oob_dwell(ms);
+#ifdef G2_SIM_TRACES
     pc.end("st_prep_out_of_band_dwell", "");
+#endif
 }
 
 void wrap_st_prep_command(void *bf) asm("__wrap__Z15st_prep_commandPv");
 void wrap_st_prep_command(void *bf) {
     rec::command(static_cast<const mpBuf_t *>(bf));
-    PlannerCall pc;
+#ifdef G2_SIM_TRACES
+    PlannerCall pc{};
     if (pc.on) { pc.args.buffer(bf); }
+#endif
     __real_st_prep_command(bf);
+#ifdef G2_SIM_TRACES
     pc.end("st_prep_command", "");
+#endif
 }
 
 void xio_record_tx(const char *text) { rec::tx(text); }

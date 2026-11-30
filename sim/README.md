@@ -54,8 +54,7 @@ sim/build/g2core-sim path/to/program.gcode --setup sim/corpus/_setup.gcode \
 ```
 
 A segment's `k` is its preparation tick, not its execution time. Use the metadata lifecycle records for
-execution timing. Optional `--trace-parser`, `--trace-cm`, `--trace-planner` and `--trace-cycles` files help
-inspect module boundaries; normal CI neither creates nor compares them. See the
+execution timing. Optional seam traces inspect module boundaries; their build is separate from the gate. See the
 [format, motion-check mathematics and findings](docs/simulator.md) before interpreting a limit report.
 Do not widen a tolerance or silently exclude a case to make a check green.
 
@@ -79,6 +78,42 @@ and update its program manifest when adding a test. The limits report records ob
 it is not approval to bless every observation. Existing entries identify the source finding or explicit
 stop cause. Commit the fix, reproducer and reviewed references together, then rerun the complete recipe.
 Do not commit generated captures, metadata or seam traces.
+
+## Optional internal traces and source coupling
+
+The normal build and PR workflow do not compile seam-trace emitters or their generated wrappers.
+To inspect parser, canonical-machine, planner or cycle boundaries deliberately:
+
+```sh
+make -C sim -j4 traces
+sim/build-traces/g2core-sim sim/corpus/feature/smoke.gcode --setup sim/corpus/_setup.gcode \
+  --out sim/build/example.jsonl --trace-planner sim/build/example.planner.jsonl
+G2CORE_SIM_TRACES="$PWD/sim/build-traces/g2core-sim" python3 -m unittest discover -s sim/scripts
+```
+
+The trace executable accepts `--trace-parser`, `--trace-cm`, `--trace-planner` and `--trace-cycles`.
+It uses its own `build-traces/` objects. The normal executable rejects these flags with a build instruction.
+Trace emitters mirror internal structures and may need updating when a member is renamed or removed;
+a trace build failure never blocks a PR. For example, the junction correction removes
+`cfgAxis_t.high_junction_accel`, so its optional canonical-machine trace must drop that field.
+`gen_traces.py` reads the optional build's object files when regenerating wrappers.
+
+The required recording/metadata observer still has deliberate, smaller dependencies:
+
+- Settings: `cm->junction_integration_time`, axis `jerk_max`, `jerk_high`, `velocity_max`, `feedrate_max`,
+  and `st_cfg.mot[].motor_map` / `steps_per_unit`.
+- Planner diagnostic/block identity: `mr`, `mr->run_bf`, `mr->r`, `target`, `unit`, `gm.motion_profile`,
+  `target_steps`, `position_steps` and `mr->r->exit_velocity`.
+- Execution lifecycle: `st_pre.dda_ticks`, `buffer_state`, `block_type`, prep ownership/type constants,
+  the host DDA timer's running state, and `st_run.dda_ticks_downcount`. The build globalizes the private
+  `_ZL6st_run` symbol with `objcopy` for read-only observation.
+- Main interception: the `st_prep_*` signatures and planner command buffer fields, host controller/timer
+  entry points, and the `st_request_load_move` wrapper. The null-command host mitigation additionally
+  mirrors the small JSON-command queue and globalizes `_exec_json_command`.
+
+Renaming those interfaces requires updating the observer or host adapter and rechecking all main and metadata
+records. These are simulator dependencies, not motion-code patches. `--dump-config` uses the built
+configuration table and symbol lookup; its JSON formatting helpers are independent of seam-trace emitters.
 
 ## Host arithmetic
 

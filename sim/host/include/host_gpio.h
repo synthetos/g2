@@ -13,8 +13,10 @@
 #define HOST_GPIO_H_ONCE
 
 #include "gpio.h"
+#ifdef G2_SIM_TRACES
 #include "trace_cycles.h"
 #include "trace_line.h"
+#endif
 
 /// Called by HostDigitalOutput when an output's level changes (host/src/recorder.cpp).
 void record_output(uint8_t ext_pin_number, float level);
@@ -82,6 +84,7 @@ struct HostDigitalInput final : gpioDigitalInput {
         ioState pin_value_corrected = (ioState)(pin_value ^ ((bool)polarity));  // correct for NO or NC mode
         if (lockout_ms > 0) { lockout_timer.set(lockout_ms); }
         edge = (pin_value_corrected == INPUT_ACTIVE) ? INPUT_EDGE_LEADING : INPUT_EDGE_TRAILING;
+#ifdef G2_SIM_TRACES
         const bool ye = ytrace::entry_recording();  // homing and probing listen on the internal handlers
         if (ye) {
             trace::Line a;
@@ -90,8 +93,11 @@ struct HostDigitalInput final : gpioDigitalInput {
             a.i((long)ext_pin_number);
             ytrace::begin_entry("din_internal", a.str());
         }
+#endif
         const bool handled = din_handlers[INPUT_ACTION_INTERNAL].call(pin_value_corrected, edge, ext_pin_number);
+#ifdef G2_SIM_TRACES
         if (ye) { ytrace::end_entry(handled ? "1" : "0"); }
+#endif
         if (GPIO_NOT_HANDLED == handled) {
             din_handlers[action].call(pin_value_corrected, edge, ext_pin_number);
         }
