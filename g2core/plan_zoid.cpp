@@ -234,7 +234,10 @@ stat_t mp_calculate_ramps(mpBlockRuntimeBuf_t* block, mpBuf_t* bf, const float e
 
         // PERFECT_DECELERATION (1d) single tail segment (deltaV == delta_vmax)
         // Only possible if the entry has not changed since hinting.
-        else if (bf->hint == PERFECT_DECELERATION) {
+        // Back-planning stored the hinted (braking) entry in bf->cruise_velocity; since 6b99643e its
+        // test compares against absolute_vmax, so the actual entry can be far lower. Only take the
+        // single-tail shortcut when the block really enters at the hinted velocity.
+        else if (bf->hint == PERFECT_DECELERATION && std::abs(entry_velocity - bf->cruise_velocity) <= 1e-4f * bf->cruise_velocity) {
             block->tail_length     = bf->length;
             block->cruise_velocity = entry_velocity;
             block->tail_time       = block->tail_length * 2 / (block->exit_velocity + block->cruise_velocity);
