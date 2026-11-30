@@ -79,7 +79,7 @@ stat_t hw_get_fbc(nvObj_t *nv) {
 
 stat_t hw_get_id(nvObj_t *nv) {  // the board reads the chip's unique ID; the host has a fixed one
     nv->valuetype = TYPE_STRING;
-    ritorno(nv_copy_string(nv, "HOST-GOLDEN"));
+    ritorno(nv_copy_string(nv, "G2CORE-SIM"));
     return (STAT_OK);
 }
 
