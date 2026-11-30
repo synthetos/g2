@@ -200,8 +200,7 @@ typedef struct cmAxis {
     // internal derived variables - computed during data entry and cached for computational efficiency
     float recip_velocity_max;
     float recip_feedrate_max;
-    float max_junction_accel;
-    float high_junction_accel;
+    float max_junction_accel;       // sqrt(3)/10 * T^2 * JERK_MULTIPLIER; jerk is applied per move
 
     // homing settings
     uint8_t homing_input;   // set 1-N for homing input. 0 will disable homing
