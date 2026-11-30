@@ -53,14 +53,22 @@ jobs:
         run: make -C sim -j4 BUILD=build-sanitize SANITIZE=address,undefined
       - name: Run every program under sanitizers
         env:
-          UBSAN_OPTIONS: print_stacktrace=1
+          ASAN_OPTIONS: halt_on_error=0
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
         run: >-
           python3 sim/scripts/recordings.py run --no-build --jobs 4
           --binary sim/build-sanitize/g2core-sim --output sim/build/sanitizers
+      - name: Compare distinct sanitizer reports
+        if: always()
+        run: >-
+          python3 sim/scripts/sanitizers.py --recordings sim/build/sanitizers
+          --known sim/sanitizers-known.json --report sim/build/sanitizers-report.json
       - name: Retain sanitizer diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: g2core-sim-sanitizers
-          path: sim/build/sanitizers/
+          path: |
+            sim/build/sanitizers/
+            sim/build/sanitizers-report.json
           retention-days: 7

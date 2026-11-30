@@ -28,6 +28,12 @@ check is disabled because the firmware uses `-fno-rtti`; AddressSanitizer and th
 stay enabled. Instrumented constructors also retain upstream base-class vtables whose methods are
 only declared. The sanitizer build supplies aborting definitions in `host/src/sanitizer_bases.cpp`;
 concrete overrides still perform all work, and reaching a fallback is a hard failure.
+The instrumented build enables recovery and CI sets `ASAN_OPTIONS=halt_on_error=0` and
+`UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=0`. This lets later diagnostics appear, but reports after
+undefined behavior are leads to investigate, not proof of independent defects. Fatal signals can still stop
+a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
+compares `sanitizers-known.json`, and flags new or removed reports. Keep both raw logs and the JSON summary;
+review each new report before updating the known set. The entire job remains nonblocking.
 
 On the initial local four-worker run, the corpus took 14.7 seconds, comparison 0.6 seconds and limits
 75.2 seconds (an already built binary). Hosted-runner timings may differ; no job split is needed at this scale.

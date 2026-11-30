@@ -45,7 +45,7 @@ $(BUILD)/stepper.o: $(G2)/stepper.cpp Makefile | $(BUILD)
 	objcopy --globalize-symbol=_ZL6st_run $@
 ifneq ($(strip $(SANITIZE)),)
 # vptr needs RTTI; firmware and this simulator are built with -fno-rtti.
-CXXFLAGS += -O1 -fsanitize=$(SANITIZE) -fno-sanitize=vptr -fno-omit-frame-pointer
+CXXFLAGS += -O1 -fsanitize=$(SANITIZE) -fno-sanitize=vptr -fsanitize-recover=address,undefined -fno-omit-frame-pointer
 LDFLAGS += -fsanitize=$(SANITIZE)
 endif
 
