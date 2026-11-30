@@ -1,90 +1,5 @@
 {
-  "findings": [
-    {
-      "file": "g2core/planner.cpp",
-      "finding": 15,
-      "lines": [
-        374,
-        375
-      ]
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "finding": 40,
-      "lines": [
-        328
-      ]
-    },
-    {
-      "file": "g2core/config.cpp",
-      "finding": null,
-      "lines": [
-        530,
-        605
-      ]
-    }
-  ],
-  "programs": [
-    "feature/arc_edge",
-    "feature/arcs_planes",
-    "feature/commands",
-    "feature/diagnostics",
-    "feature/dwells",
-    "feature/feedhold_combos",
-    "feature/feedhold_flush",
-    "feature/feedhold_jobkill",
-    "feature/feedhold_resume",
-    "feature/feedhold_zlift",
-    "feature/halt_clear",
-    "feature/homing",
-    "feature/input_alarm",
-    "feature/input_panic",
-    "feature/input_reset",
-    "feature/input_shutdown",
-    "feature/input_stop",
-    "feature/inverse_time",
-    "feature/jobkill_moving",
-    "feature/jogging",
-    "feature/json_protocol",
-    "feature/limit_switch",
-    "feature/motor_power",
-    "feature/offsets",
-    "feature/panic",
-    "feature/parser_edge",
-    "feature/probing",
-    "feature/reset",
-    "feature/short_segments",
-    "feature/smoke",
-    "feature/spindle_coolant_sync",
-    "feature/text_mode",
-    "feature/tram",
-    "tinyg2/gcode_bigcircle_smallcircle",
-    "tinyg2/gcode_debug_tests",
-    "tinyg2/gcode_drift_pattern",
-    "tinyg2/gcode_infinity_002",
-    "tinyg2/gcode_line_X_800mm",
-    "tinyg2/gcode_mickey_test",
-    "tinyg2/gcode_nfinity_001",
-    "tinyg2/gcode_reilly_111115",
-    "tinyg2/gcode_tests__circle_test10",
-    "tinyg2/gcode_tests__g0_test1",
-    "tinyg2/gcode_tests__radius_arc_test1",
-    "tinyg2/gcode_tests__square_test1",
-    "tinyg2/gcode_xyzcurve",
-    "tinyg2/test_001_smoke",
-    "tinyg2/test_004_arcs__test_arcs",
-    "tinyg2/test_005_dwell",
-    "tinyg2/test_007_Mcodes",
-    "tinyg2/test_008_json",
-    "tinyg2/test_010_rotary",
-    "tinyg2/test_011_small_moves",
-    "tinyg2/test_012_slow_moves",
-    "tinyg2/test_013_coordinate_offsets",
-    "tinyg2/test_014_microsteps",
-    "tinyg2/test_051_braid",
-    "tinyg2/test_099"
-  ],
-  "reports": [
+  "baseline_reports": [
     {
       "file": "g2core/config.cpp",
       "kind": "strcpy-param-overlap",
@@ -110,7 +25,28 @@
       "file": "g2core/planner.cpp",
       "kind": "invalid-value",
       "line": 375,
-      "program": "feature/feedhold_combos",
+      "program": "feature/feedhold_flush",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_jobkill",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_resume",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_zlift",
       "sanitizer": "undefined"
     },
     {
@@ -317,5 +253,109 @@
       "sanitizer": "undefined"
     }
   ],
-  "version": 1
+  "programs": [
+    "feature/arc_edge",
+    "feature/arcs_planes",
+    "feature/commands",
+    "feature/diagnostics",
+    "feature/dwells",
+    "feature/feedhold_combos",
+    "feature/feedhold_flush",
+    "feature/feedhold_jobkill",
+    "feature/feedhold_resume",
+    "feature/feedhold_zlift",
+    "feature/halt_clear",
+    "feature/homing",
+    "feature/input_alarm",
+    "feature/input_panic",
+    "feature/input_reset",
+    "feature/input_shutdown",
+    "feature/input_stop",
+    "feature/inverse_time",
+    "feature/jobkill_moving",
+    "feature/jogging",
+    "feature/json_protocol",
+    "feature/limit_switch",
+    "feature/motor_power",
+    "feature/offsets",
+    "feature/panic",
+    "feature/parser_edge",
+    "feature/probing",
+    "feature/reset",
+    "feature/short_segments",
+    "feature/smoke",
+    "feature/spindle_coolant_sync",
+    "feature/text_mode",
+    "feature/tram",
+    "tinyg2/gcode_bigcircle_smallcircle",
+    "tinyg2/gcode_debug_tests",
+    "tinyg2/gcode_drift_pattern",
+    "tinyg2/gcode_infinity_002",
+    "tinyg2/gcode_line_X_800mm",
+    "tinyg2/gcode_mickey_test",
+    "tinyg2/gcode_nfinity_001",
+    "tinyg2/gcode_reilly_111115",
+    "tinyg2/gcode_tests__circle_test10",
+    "tinyg2/gcode_tests__g0_test1",
+    "tinyg2/gcode_tests__radius_arc_test1",
+    "tinyg2/gcode_tests__square_test1",
+    "tinyg2/gcode_xyzcurve",
+    "tinyg2/test_001_smoke",
+    "tinyg2/test_004_arcs__test_arcs",
+    "tinyg2/test_005_dwell",
+    "tinyg2/test_007_Mcodes",
+    "tinyg2/test_008_json",
+    "tinyg2/test_010_rotary",
+    "tinyg2/test_011_small_moves",
+    "tinyg2/test_012_slow_moves",
+    "tinyg2/test_013_coordinate_offsets",
+    "tinyg2/test_014_microsteps",
+    "tinyg2/test_051_braid",
+    "tinyg2/test_099"
+  ],
+  "sites": [
+    {
+      "file": "g2core/planner.cpp",
+      "finding": 15,
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "finding": 15,
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/config.cpp",
+      "finding": 45,
+      "kind": "strcpy-param-overlap",
+      "line": 530,
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/config.cpp",
+      "finding": 44,
+      "kind": "strcpy-param-overlap",
+      "line": 605,
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "finding": 15,
+      "kind": "invalid-value",
+      "line": 375,
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "finding": 40,
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "sanitizer": "undefined"
+    }
+  ],
+  "version": 2
 }

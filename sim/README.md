@@ -32,7 +32,13 @@ The instrumented build enables recovery and CI sets `ASAN_OPTIONS=halt_on_error=
 `UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=0`. This lets later diagnostics appear, but reports after
 undefined behavior are leads to investigate, not proof of independent defects. Fatal signals can still stop
 a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
-compares `sanitizers-known.json`, and flags new or removed reports. Keep both raw logs and the JSON summary;
+compares the known kind/file/line sites in `sanitizers-known.json`, and flags new or removed sites.
+The known set maps each site to a finding number. Its `baseline_reports` snapshot is evidence for
+nongating per-program deltas, which are always included in the JSON artifact. Unlike exact motion-limit
+entries, undefined-behavior manifestations depend on stack layout: removing trace wrappers changed which
+programs reported invalid boolean loads at the same known site. A repeat of the seven affected programs
+with the same binary reproduced the list, but that does not make it stable across builds.
+Keep both raw logs and the JSON summary;
 review each new report before updating the known set. The entire job remains nonblocking.
 
 On the initial local four-worker run, the corpus took 14.7 seconds, comparison 0.6 seconds and limits

@@ -67,18 +67,32 @@ def inventory(root):
     return dict(version=1, programs=programs, reports=sorted(reports, key=lambda r: json.dumps(r, sort_keys=True)))
 
 
-def differences(expected, actual):
-    failures = 0
-    if expected["programs"] != actual["programs"]:
+def entries_delta(expected, actual):
+    old = {json.dumps(r, sort_keys=True) for r in expected}
+    new = {json.dumps(r, sort_keys=True) for r in actual}
+    return ([dict(change="ADDED", report=json.loads(r)) for r in sorted(new - old)]
+            + [dict(change="REMOVED", report=json.loads(r)) for r in sorted(old - new)])
+
+
+def sites(reports):
+    # A source finding's manifestation in any one program is unstable after undefined behavior.
+    return [dict(zip(("sanitizer", "kind", "file", "line"), site)) for site in sorted({
+        (r["sanitizer"], r["kind"], r["file"], r["line"]) for r in reports})]
+
+
+def compare(expected, actual):
+    site_deltas = entries_delta(sites(expected["sites"]), sites(actual["reports"]))
+    program_deltas = entries_delta(expected["baseline_reports"], actual["reports"])
+    manifest_changed = expected["programs"] != actual["programs"]
+    if manifest_changed:
         print("CHANGED sanitizer program manifest")
-        failures += 1
-    old = {json.dumps(r, sort_keys=True) for r in expected["reports"]}
-    new = {json.dumps(r, sort_keys=True) for r in actual["reports"]}
-    for label, entries in [("ADDED", new - old), ("REMOVED", old - new)]:
-        for entry in sorted(entries):
-            print(label, entry)
-            failures += 1
-    return failures
+    for delta in site_deltas:
+        print(delta["change"], "SITE", json.dumps(delta["report"], sort_keys=True))
+    for delta in program_deltas:
+        print("OBSERVATION", delta["change"], json.dumps(delta["report"], sort_keys=True))
+    actual.update(version=2, site_deltas=site_deltas, program_deltas=program_deltas,
+                  manifest_changed=manifest_changed)
+    return len(site_deltas) + int(manifest_changed)
 
 
 def main():
@@ -88,12 +102,12 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
     actual = inventory(args.recordings)
-    args.report.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
     expected = json.loads(args.known.read_text())
-    if expected.get("version") != 1:
+    if expected.get("version") != 2:
         raise ValueError("unsupported known sanitizer report version")
-    failed = differences(expected, actual)
-    print(f"SANITIZERS {len(actual['programs'])} programs, {len(actual['reports'])} distinct reports, {failed} changes")
+    failed = compare(expected, actual)
+    args.report.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
+    print(f"SANITIZERS {len(actual['programs'])} programs, {len(actual['reports'])} distinct reports, {failed} site/manifest changes")
     return int(bool(failed))
 
 

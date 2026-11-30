@@ -28,12 +28,23 @@ class SanitizerReports(unittest.TestCase):
             self.assertTrue(any(r['kind'] == 'SEGV' for r in reports))
 
     def test_new_stale_and_missing_programs_fail(self):
-        clean = dict(programs=['one'], reports=[])
-        report = dict(programs=['one'], reports=[dict(program='one', kind='bad')])
-        self.assertEqual(sanitizers.differences(clean, clean), 0)
-        self.assertEqual(sanitizers.differences(clean, report), 1)
-        self.assertEqual(sanitizers.differences(report, clean), 1)
-        self.assertEqual(sanitizers.differences(clean, dict(programs=[], reports=[])), 1)
+        site = dict(sanitizer='address', kind='bad', file='g2core/a.cpp', line=1)
+        entry = dict(site, program='one')
+        clean = dict(programs=['one'], sites=[], baseline_reports=[])
+        known = dict(programs=['one'], sites=[dict(site, finding=15)], baseline_reports=[entry])
+        self.assertEqual(sanitizers.compare(clean, dict(programs=['one'], reports=[])), 0)
+        self.assertEqual(sanitizers.compare(clean, dict(programs=['one'], reports=[entry])), 1)
+        self.assertEqual(sanitizers.compare(known, dict(programs=['one'], reports=[])), 1)
+        self.assertEqual(sanitizers.compare(clean, dict(programs=[], reports=[])), 1)
+
+    def test_program_variation_is_recorded_but_site_identity_is_the_gate(self):
+        site = dict(sanitizer='undefined', kind='invalid-value', file='g2core/planner.cpp', line=375)
+        known = dict(programs=['one', 'two'], sites=[dict(site, finding=15)],
+                     baseline_reports=[dict(site, program='one')])
+        actual = dict(programs=['one', 'two'], reports=[dict(site, program='two')])
+        self.assertEqual(sanitizers.compare(known, actual), 0)
+        self.assertEqual(len(actual['program_deltas']), 2)
+        self.assertEqual(actual['site_deltas'], [])
 
     def test_process_failure_without_report_cannot_be_clean(self):
         with tempfile.TemporaryDirectory() as directory:

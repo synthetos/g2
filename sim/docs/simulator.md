@@ -513,6 +513,28 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 43. When a feedhold is synchronised at a block boundary, `_exec_aline_feedhold` (`plan_exec.cpp:1078`) sets `mr->entry_velocity = mr->segment_velocity`, the speed the previous segment started with, not the one it ended with: the next block starts off its planned entry speed (860.083 against 860.042 mm/min between two chords of one arc in `feature/arc_edge`, where a malformed arc raises an alarm while the earlier arc is still running). Found by the sim's corner check on the junction-corrected recordings; a small standalone program did not reproduce it. Upstream: not filed.
 
+44. **Nested JSON messages copy overlapping strings.** `nv_copy_string` (`config.cpp:605`) calls `strcpy`
+    with source and destination overlapping by one byte on the nested G-code JSON message path in
+    `tinyg2/test_008_json`. AddressSanitizer reports it through `_get_nv_pair` → `json_parser` →
+    `gcode_parser` → `gc_run_gc`. A Cortex-M7 `-Os` build emits a corrupted message where the strict host
+    build emits `squares`; the copy is undefined behavior regardless of its apparent result. Not yet filed.
+45. **Configuration token stripping copies overlapping memory.** `nv_get_nvObj` (`config.cpp:530`) shifts a
+    token left with `strcpy`; the source is one byte into the destination. `feature/json_protocol` and
+    `feature/text_mode` expose it through group lookup (`get_grp` → `nv_get_nvObj`). Not yet filed.
+
+## Sanitizer coverage
+
+The separate report job recovers after instrumented errors to expose later diagnostics. Its reviewed set
+maps planner command value/flag overreads and invalid boolean loads to finding 15, signed DDA accumulator
+overflow to finding 40, and the two overlapping-copy sites to findings 44 and 45. A report after earlier
+undefined behavior is evidence to investigate, not proof of an independent cause. Raw logs are retained.
+
+Findings 27 and 28 are not fixed or suppressed. The null string read in `cm_parse_clear` requires
+`safety_manager->can_clear()` and a non-string set at the same time; the corpus does not exercise that
+failing combination. It deliberately omits numeric `dw`/`msg` requests. Its numeric `n` request is not
+echoed and therefore does not exercise the null string serialization. The host substitution for finding 2
+applies only to planner command arrays and does not bypass either JSON path.
+
 ## Not covered yet
 
 - Board comparison of the step hash (see "Matching the firmware's arithmetic").
