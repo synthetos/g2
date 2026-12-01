@@ -1,7 +1,7 @@
 # g2core-sim
 
 Run g2core on a Linux PC with simulated hardware and time. No board is required. The simulator uses the
-firmware's motion code and records every segment, step timeline, output change and reply. Its 58 G-code
+firmware's motion code and records every segment, step timeline, output change and reply. Its 68 G-code
 programs cover ordinary motion and controller edge cases.
 
 You need Python 3, GNU make and a C++ compiler with 32-bit support (`g++-multilib` on Ubuntu). From the
@@ -142,7 +142,8 @@ Open `sim/build-coverage/results/html/index.html` for per-file source coverage. 
 build uses gcov and Python's standard library; it does not change the PR gate. Counters are isolated
 per program, and a repeat needs a fresh `--output` directory. The [measurement and exclusions](docs/coverage-summary.md),
 [ranked behavior gaps](docs/coverage-gaps.md), [parser inventory](docs/coverage-parser.md) and
-[legacy candidates](docs/coverage-legacy.md) explain what the 58 programs do and do not test.
+[legacy candidates](docs/coverage-legacy.md) describe the original 58-program baseline. The [override tests](docs/override-tests.md) add ten programs
+and explain the newly exposed defects, including a speed step on an ordinary feed increase.
 
 ## Source notices
 

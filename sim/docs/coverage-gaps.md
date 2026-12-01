@@ -14,7 +14,7 @@ checks; a recording alone is not an independent physical oracle.
 
 | Rank | Behavior and regression risk | Existing evidence and missing case | Cost and useful oracle |
 |---:|---|---|---|
-| 1 | Feed and traverse overrides during motion: profiles can violate caps or retain stale junction speeds | `parser_edge` requests override codes; no job changes an effective override while moving. Cover long line, short-block row, arc and traverse, before/mid-job/off-mid-move, including requests above axis caps. | Medium; compare recordings and A/B; add independent velocity-cap measurement. Use M48/M49/M50/M50.1 and `mfo`/`mto`; config setters have finding 31. M51 controls spindle, not traverse. |
+| 1 | Feed and traverse overrides during motion: profiles can violate caps or retain stale junction speeds | `parser_edge` requests override codes; the original 58-program baseline does not change an effective override while moving. Cover long line, short-block row, arc and traverse, before/mid-job/off-mid-move, including requests above axis caps. | Medium; compare recordings and A/B; add independent velocity-cap measurement. Follow-up correction: use `fro`/`tro`; M50/M50.1 do nothing (46), M49 ignores the master enable in motion (47), and enable-token setters have finding 31. M51 controls spindle, not traverse. |
 | 2 | Soft-limit rejection before motion | `cm_test_soft_limits` is called 2,468 times but most limit branches are missed; `_finalize_soft_limits` is never called. | Medium; each enabled axis min/max, inside/crossing, arc excursion, homed/unhomed, disabled range; verify rejection, unchanged position and valid recovery. |
 | 3 | Feedhold types and exits across move kinds | `feedhold_combos`, `feedhold_flush`, `feedhold_jobkill`, `feedhold_resume`, `feedhold_zlift` cover many line holds. The hold/exit/move cross-product is absent; `cmOperation::repack` never runs (finding 18). | Medium–high; deliberate event times during line/arc/dwell/home/probe; recording, A/C, state/position checks, sanitizer; interlock open/close and restart. |
 | 4 | Configuration set/read-back and restoration | Startup writes and group queries reach many table rows, without proving setter/getter pairings. Findings 31/32 survive that coverage. | Medium; generate valid writes from the built table, read back, restore; explicit reviewed exclusions for command/side-effect/read-only entries. |
@@ -105,3 +105,5 @@ an unmodified firmware test. See the findings ledger in [simulator.md](simulator
 
 No corpus program or main reference is added by this measurement. The first three ranked areas are the
 next implementation work; the rest remain recommendations, not silently expanded scope.
+
+Area 1 is now implemented by the [override corpus additions](override-tests.md), which also correct the original assumed control routes and document findings 46–48. The numbers and recommendations above describe the original 58-program baseline.

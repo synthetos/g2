@@ -163,7 +163,7 @@ error is at most `(E_i + abs(unit_i)*R)/(L-R)`, capped at 2. Multiply each side'
 and add. An unresolved direction has error 2. The report counts axis junctions within their uncertainty and
 speed allowance of the bound. Synthetic tests round absolute step positions before subtracting them.
 
-`limits-known.json` names all 58 programs and lists individual violations, with tick, axis, measured step,
+`limits-known.json` names all 68 programs and lists individual violations, with tick, axis, measured step,
 bound, uncertainty, kind and finding number (or an explicit intentional-stop cause). The gate prints **ADDED**,
 **REMOVED** or **CHANGED** records and exits nonzero on any mismatch, including a missing previously passing
 program. `--survey` prints every program before returning that same verdict; `--report` writes measurements
@@ -512,7 +512,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 40. A move's last segment can end at a slightly negative velocity (rounding: `v1` -0.0012 in `feature/text_mode`), so the DDA's substep increment goes negative and `substep_accumulator` (int64) overflows below its minimum: signed overflow, undefined in C, which wraps on the target and the host. The same mechanism has larger instances: a block's last segment can end off its planned exit speed (`feature/arc_edge`: 24.9784 against 24.9674 units/min), enough to put a corner 0.02% over its jerk bound once the junction fix is applied. Over about 4,300 block junctions the error is exactly 0 at the median and under 0.005 units/min at the 99th percentile. Upstream: synthetos/g2#525.
 
-41. The junction-acceleration cache includes jerk and the corner-speed formula multiplies by jerk again, so corner limits scale with jerk squared and at usual settings never apply: 940 per-axis velocity steps over the bound in 38 of the 58 corpus programs, including a block ending at 22 mm/min followed by one starting at 1000 (`test_012_slow_moves`). Upstream: synthetos/g2#531; fix proposed in #533.
+41. The junction-acceleration cache includes jerk and the corner-speed formula multiplies by jerk again, so corner limits scale with jerk squared and at usual settings never apply: 940 per-axis velocity steps over the bound in 38 of the original 58 corpus programs, including a block ending at 22 mm/min followed by one starting at 1000 (`test_012_slow_moves`). Upstream: synthetos/g2#531; fix proposed in #533.
 
 42. The PERFECT_DECELERATION shortcut is taken although the block's entry velocity is no longer the hinted one, so braking is spread over the whole block: a row of collinear segments into a stop takes 1.164 s one way and 1.303 s the other. Upstream: synthetos/g2#532; fix proposed in #534.
 
@@ -534,6 +534,24 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 45. **Configuration token stripping copies overlapping memory.** `nv_get_nvObj` (`config.cpp:530`) shifts a
     token left with `strcpy`; the source is one byte into the destination. `feature/json_protocol` and
     `feature/text_mode` expose it through group lookup (`get_grp` → `nv_get_nvObj`). Not yet filed.
+
+46. **M50 and M50.1 are accepted without changing overrides.** Their execution blocks in
+    `gcode_parser.cpp:943–947` and control implementations are commented out. Status 0 does not
+    mean a factor or enable flag changed. `feature/override_controls` records the read-back.
+47. **M49 does not disable motion overrides.** The master flag reads back 0, but
+    `plan_zoid.cpp:143–149` applies `fro`/`tro` without consulting it. Both feed and traverse remain
+    scaled. The individual enable setters are independently blocked by finding 31.
+48. **A stale MIXED_DECELERATION hint makes speed jump at block entry.**
+    `plan_zoid.cpp:219–237` assumes entry equals cruise and emits a body-plus-tail profile without
+    checking that assumption. Two collinear moves, `G1 X20 F300` then `G1 X30 F600`, produce a
+    300-to-600 mm/min step. No override or interruption is required. `feature/override_feed_jump`
+    is the reduced reproducer; `override_jump` covers a timed factor change. Related to finding 42,
+    but a different shortcut and consequence. Upstream: synthetos/g2#535.
+
+The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
+cases and a scratch-only guard experiment. No fix for 46–48 is included in the tester branch.
+The 68-program known set contains 956 check-A entries (953 finding 41, three finding 48),
+five intentional abrupt stops and three finding-42 symmetry failures: 964 total.
 
 ## Sanitizer coverage
 

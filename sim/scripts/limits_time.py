@@ -19,8 +19,9 @@ CASES = [
 ]
 
 
-def program(points, feed):
+def program(points, feed, preamble=""):
     text = f"G21 G90 G94\nG92 X{points[0][0]} Y{points[0][1]}\nF{feed}\n"
+    text += preamble
     text += "".join(f"G1 X{x} Y{y}\n" for x, y in points[1:])
     return text + "M2\n"
 
@@ -65,12 +66,17 @@ def symmetry(command, directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     results, violations = [], []
-    for name, points, feed in CASES:
+    cases = [(name, points, feed, "") for name, points, feed in CASES]
+    # Static factors make mirrored paths comparable; timed factor changes are corpus cases.
+    for factor in (0.5, 2.0):
+        for name, points, feed in CASES[2:]:
+            cases.append((f"{name}_fro_{factor:g}", points, feed, f"{{fro:{factor:g}}}\n"))
+    for name, points, feed, preamble in cases:
         times = []
         for label, vertices in [("forward", points), ("reverse", list(reversed(points)))]:
             source = directory / f"{name}-{label}.gcode"
             output = source.with_suffix(".jsonl")
-            source.write_text(program(vertices, feed))
+            source.write_text(program(vertices, feed, preamble))
             invoke(command, source, output, source.with_suffix(".meta.jsonl"))
             times.append(duration(output))
         forward, reverse = times

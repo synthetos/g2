@@ -251,6 +251,34 @@
       "line": 328,
       "program": "feature/text_mode",
       "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_arc",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_disable",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_jump",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_long_line",
+      "sanitizer": "undefined"
     }
   ],
   "programs": [
@@ -278,6 +306,16 @@
     "feature/limit_switch",
     "feature/motor_power",
     "feature/offsets",
+    "feature/override_arc",
+    "feature/override_axis_cap",
+    "feature/override_before",
+    "feature/override_controls",
+    "feature/override_disable",
+    "feature/override_feed_jump",
+    "feature/override_jump",
+    "feature/override_long_line",
+    "feature/override_short_row",
+    "feature/override_traverse",
     "feature/panic",
     "feature/parser_edge",
     "feature/probing",

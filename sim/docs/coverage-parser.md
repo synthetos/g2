@@ -64,8 +64,8 @@ This lists every canonical G/M spelling in the active switch tables, plus condit
 | `M30` | program end | `feature/offsets`, `feature/spindle_coolant_sync`, `tinyg2/gcode_bigcircle_smallcircle` (+13) | Basic request present; parameter/state combinations remain; low–medium; recording. |
 | `M48` | enable overrides | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
 | `M49` | disable overrides | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
-| `M50` | feed override control | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
-| `M50.1` | traverse override control | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
+| `M50` | parsed feed override control; execution disabled (46) | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
+| `M50.1` | parsed traverse override control; execution disabled (46) | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
 | `M51` | spindle override control | `feature/parser_edge` | No motion under an active changed override; medium; recording + limits A/B (F planned). |
 | `M60` | same PROGRAM_STOP dispatch as M0 | **none** | Add a focused valid request and error variant; low; recording. |
 | `M100` | synchronized JSON command | `feature/parser_edge` | Basic request present; parameter/state combinations remain; low–medium; recording. |
