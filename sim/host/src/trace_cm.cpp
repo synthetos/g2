@@ -76,7 +76,6 @@ void config(State &s) {
     per_axis_f(s, "a.recip_velocity_max", [](const cfgAxis_t &a) { return a.recip_velocity_max; });
     per_axis_f(s, "a.recip_feedrate_max", [](const cfgAxis_t &a) { return a.recip_feedrate_max; });
     per_axis_f(s, "a.max_junction_accel", [](const cfgAxis_t &a) { return a.max_junction_accel; });
-    per_axis_f(s, "a.high_junction_accel", [](const cfgAxis_t &a) { return a.high_junction_accel; });
     per_axis_i(s, "a.homing_input", [](const cfgAxis_t &a) { return a.homing_input; });
     per_axis_i(s, "a.homing_dir", [](const cfgAxis_t &a) { return a.homing_dir; });
     per_axis_f(s, "a.search_velocity", [](const cfgAxis_t &a) { return a.search_velocity; });

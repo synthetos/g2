@@ -545,7 +545,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 40. A move's last segment can end at a slightly negative velocity (rounding: `v1` -0.0012 in `feature/text_mode`), so the DDA's substep increment goes negative and `substep_accumulator` (int64) overflows below its minimum: signed overflow, undefined in C, which wraps on the target and the host. The same mechanism has larger instances: a block's last segment can end off its planned exit speed (`feature/arc_edge`: 24.9784 against 24.9674 units/min), enough to put a corner 0.02% over its jerk bound once the junction fix is applied. Over about 4,300 block junctions the error is exactly 0 at the median and under 0.005 units/min at the 99th percentile. Upstream: synthetos/g2#525.
 
-41. The junction-acceleration cache includes jerk and the corner-speed formula multiplies by jerk again, so corner limits scale with jerk squared and at usual settings never apply: 939 per-axis velocity steps over the bound in 38 of the original 58 corpus programs. The 1022 mm/min step in `test_012_slow_moves`, previously attributed here, is the stale-hint case described under finding 48. Upstream: synthetos/g2#531; fix proposed in #533.
+41. The junction-acceleration cache includes jerk and the corner-speed formula multiplies by jerk again, so corner limits scale with jerk squared and at usual settings never apply: 939 per-axis velocity steps over the bound in 38 of the original 58 corpus programs. The 1022 mm/min step in `test_012_slow_moves`, previously attributed here, is the stale-hint case described under finding 48. Upstream: synthetos/g2#531; fix proposed in #533. Fixed: `cm_get_junction_vmax` now applies the axis jerk once, and the recordings and the known list were regenerated with it.
 
 42. The PERFECT_DECELERATION shortcut is taken although the block's entry velocity is no longer the hinted one, so braking is spread over the whole block: a row of collinear segments into a stop takes 1.164 s one way and 1.303 s the other. Upstream: synthetos/g2#532; fix proposed in #534.
 
@@ -583,8 +583,11 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
 cases and a guard experiment. No fix for 46–48 is included in this source baseline.
-The 88-program known set contains 956 check-A entries (952 finding 41, four finding 48),
-five intentional abrupt stops and three finding-42 symmetry failures: 964 total.
+With jerk applied once at junctions (finding 41 fixed) the 88-program known set has 13 entries:
+five check-A entries (three finding 48, one finding 40 end-of-block residual, one finding 43),
+five intentional abrupt stops and three finding-42 symmetry failures. Before that fix it had 964,
+of which 952 were finding-41 junction steps; the fix also removes one finding-48 entry
+(`tinyg2/test_012_slow_moves`) because the lower junction speed no longer sets the stale hint there.
 
 ## Sanitizer coverage
 
