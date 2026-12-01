@@ -1,5 +1,5 @@
 name: Motion bug
-description: Report unexpected motion with pasted G-code and an optional approved simulation.
+description: Report unexpected motion with pasted G-code for maintainer-approved simulation.
 title: "[Motion] "
 body:
   - type: markdown
@@ -9,7 +9,9 @@ body:
         and 256 characters per line per program; ASCII text only. Simulation uses
         the standard setup on the default-branch revision captured when requested.
         Reported settings and board are context, not automatically applied configuration.
-        A maintainer must approve before a simulation runs.
+        Your G-code will be offered to the maintainers for simulation. Once one
+        maintainer approves, it will run on the simulator and the result will be
+        posted on this issue.
   - type: textarea
     id: reproducer
     attributes:
@@ -53,9 +55,3 @@ body:
       label: Firmware build or commit
     validations:
       required: true
-  - type: checkboxes
-    id: simulation
-    attributes:
-      label: Simulation request
-      options:
-        - label: simulate this

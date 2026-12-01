@@ -10,12 +10,12 @@ concurrency:
   cancel-in-progress: false
 env:
   # Publish this tools commit before merging this workflow.
-  SIM_TOOLS_COMMIT: df2657cdef50387e60cc74e8ae9ef8864e7e5950
+  SIM_TOOLS_COMMIT: 31f086d2f996281ab33aabfe782575b0900ae5d0
 jobs:
   snapshot:
     if: >-
       !github.event.issue.pull_request && github.event.sender.type != 'Bot' &&
-      ((github.event_name == 'issues' && contains(github.event.issue.body, '- [x] simulate this')) ||
+      ((github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '### G-code reproducer')) ||
        (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/simulate')))
     runs-on: ubuntu-24.04
     timeout-minutes: 2
