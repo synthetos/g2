@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
           # sim/tools holds the test tools; the firmware's Motate submodule is not needed for the PC build
           submodules: false
@@ -44,6 +45,13 @@ jobs:
       - name: Check motion limits and known failures
         if: always() && steps.run.outcome == 'success'
         run: python3 sim/tools/check/ci.py limits
+      - name: Report motion coverage from files and measured recordings
+        if: always() && github.event_name == 'pull_request' && steps.run.outcome == 'success'
+        env:
+          COVERAGE_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 sim/tools/check/motion_coverage.py --repo . --base "$COVERAGE_BASE" \
+            --head "$GITHUB_SHA" --captures sim/build/ci/recordings --out sim/build/ci/coverage.json
       - name: Retain captures and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
