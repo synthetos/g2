@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 env:
   # Publish this tools commit before merging this workflow.
-  SIM_TOOLS_COMMIT: 06325204847ea98e8d8159f983b52891d1c5b3fb
+  SIM_TOOLS_COMMIT: df2657cdef50387e60cc74e8ae9ef8864e7e5950
 jobs:
   snapshot:
     if: >-
@@ -168,4 +168,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           G2VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
           G2VIEW_AUDIENCE: ${{ vars.G2VIEW_AUDIENCE }}
-        run: python3 tools/check/simulation_ci.py publish --snapshot request --results results
+        # Actions identity request variables remain in the job environment; the publisher refreshes tokens.
+        run: python3 tools/check/simulation_ci.py publish --snapshot request --results results --workers 8
