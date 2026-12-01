@@ -191,7 +191,12 @@ The X case follows an invalid arc and alarm clear while an earlier arc still exe
 assigns `mr->entry_velocity = mr->segment_velocity`, which still holds the preceding segment's start speed.
 The original program reproduces this assignment; simplified line-only attempts have not reproduced it.
 The largest baseline scalar speed discontinuity is `test_012_slow_moves`: 22 to 1000 mm/min at an X
-reversal, a 1022 mm/min axis step already listed under finding 41. It disappears with the junction fix.
+reversal, a 1022 mm/min axis step at tick 11459673 now listed under finding 48.
+The stale MIXED_DECELERATION shortcut starts the reverse block at 1000 despite its actual
+entry speed being 22. The #535 guard removes that shortcut. The junction fix also removes
+the symptom indirectly: it lowers the previous exit limit from 1000 to 48.7139, causing
+back-planning to select ASYMMETRIC_BUMP instead. Baseline, junction-only, guard-only and
+combined builds execute axis steps of 1022, 44, 44 and 44 mm/min respectively.
 Across all contiguous block junctions, the median endpoint error is zero. Absolute p99 is 0.0007574
 path units/min in baseline (4313 junctions), and 0.00409 with both fixes (4310 junctions). The maxima
 are rotary moves: 1.1485 and 0.9394 **degrees/min**, respectively, not millimetres/min.
@@ -540,7 +545,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 40. A move's last segment can end at a slightly negative velocity (rounding: `v1` -0.0012 in `feature/text_mode`), so the DDA's substep increment goes negative and `substep_accumulator` (int64) overflows below its minimum: signed overflow, undefined in C, which wraps on the target and the host. The same mechanism has larger instances: a block's last segment can end off its planned exit speed (`feature/arc_edge`: 24.9784 against 24.9674 units/min), enough to put a corner 0.02% over its jerk bound once the junction fix is applied. Over about 4,300 block junctions the error is exactly 0 at the median and under 0.005 units/min at the 99th percentile. Upstream: synthetos/g2#525.
 
-41. The junction-acceleration cache includes jerk and the corner-speed formula multiplies by jerk again, so corner limits scale with jerk squared and at usual settings never apply: 940 per-axis velocity steps over the bound in 38 of the original 58 corpus programs, including a block ending at 22 mm/min followed by one starting at 1000 (`test_012_slow_moves`). Upstream: synthetos/g2#531; fix proposed in #533.
+41. The junction-acceleration cache includes jerk and the corner-speed formula multiplies by jerk again, so corner limits scale with jerk squared and at usual settings never apply: 939 per-axis velocity steps over the bound in 38 of the original 58 corpus programs. The 1022 mm/min step in `test_012_slow_moves`, previously attributed here, is the stale-hint case described under finding 48. Upstream: synthetos/g2#531; fix proposed in #533.
 
 42. The PERFECT_DECELERATION shortcut is taken although the block's entry velocity is no longer the hinted one, so braking is spread over the whole block: a row of collinear segments into a stop takes 1.164 s one way and 1.303 s the other. Upstream: synthetos/g2#532; fix proposed in #534.
 
@@ -578,7 +583,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
 cases and a guard experiment. No fix for 46–48 is included in this source baseline.
-The 88-program known set contains 956 check-A entries (953 finding 41, three finding 48),
+The 88-program known set contains 956 check-A entries (952 finding 41, four finding 48),
 five intentional abrupt stops and three finding-42 symmetry failures: 964 total.
 
 ## Sanitizer coverage

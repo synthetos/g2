@@ -11068,11 +11068,14 @@
       "bound": 97.42785792574936,
       "check": "A",
       "direction_excess": 0.0,
-      "finding": 41,
-      "kind": "junction jerk counted twice",
+      "finding": 48,
+      "kind": "stale MIXED_DECELERATION hint: speed step at block entry",
       "phase": "junction",
       "planner_step": 1022.0,
       "program": "tinyg2/test_012_slow_moves",
+      "related": [
+        42
+      ],
       "step": 1022.0,
       "tick": 11459673,
       "uncertainty": 0.0001689900014296917
