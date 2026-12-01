@@ -667,7 +667,7 @@ static void _load_move()
  *          dda_ticks_X_substeps = (int32_t)((microseconds/1000000) * f_dda * dda_substeps);
  */
 
-stat_t st_prep_line(const float start_velocity, const float end_velocity, const float travel_steps[], const float following_error[], const float segment_time)
+stat_t st_prep_line(float start_velocity, float end_velocity, const float travel_steps[], const float following_error[], const float segment_time)
 {
     // trap assertion failures and other conditions that would prevent queuing the line
     if (st_pre.buffer_state != PREP_BUFFER_OWNED_BY_EXEC) {     // never supposed to happen
@@ -686,6 +686,11 @@ stat_t st_prep_line(const float start_velocity, const float end_velocity, const 
 
     // setup motor parameters
     // this is explained later
+    // Direction comes from travel_steps and stays fixed for this segment. Use
+    // speed magnitudes so a negative planner tail cannot run the DDA backward.
+    // Normalize with the same magnitudes to preserve displacement and duration.
+    start_velocity = std::abs(start_velocity);
+    end_velocity = std::abs(end_velocity);
     double t_v0_v1 = (double)st_pre.dda_ticks * (start_velocity + end_velocity);
 
     float correction_steps;
