@@ -96,10 +96,10 @@ class HarnessEndToEnd(unittest.TestCase):
         self.assertEqual(recs[-1]["t"], "end")
         self.assertEqual(recs[-1]["pos"][0], 12800)          # 10 mm at the default 1280 steps/mm
 
-    def test_short_moves_keep_a_residual_error_below_the_correction_threshold(self):
-        # g2core corrects following error only above 2 steps, so a 1 mm move ends 1-2 steps past target
-        # (docs/simulator.md, findings); a following move pulls it back in.
-        self.assertEqual(run_program("G21 G90\nG1 X1 F600\n")[-1]["pos"][0], 1282)
+    def test_short_moves_finish_at_the_integer_step_target(self):
+        # A negative planner tail must not add pulses to a fixed-direction segment.
+        # These integer targets stay exact, both alone and followed by another move.
+        self.assertEqual(run_program("G21 G90\nG1 X1 F600\n")[-1]["pos"][0], 1280)
         self.assertEqual(run_program("G21 G90\nG1 X1 F600\nG1 X2\n")[-1]["pos"][0], 2560)
 
     def test_runs_are_deterministic(self):

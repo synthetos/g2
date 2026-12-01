@@ -363,41 +363,6 @@
       "line": 375,
       "program": "tinyg2/test_007_Mcodes",
       "sanitizer": "address"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "kind": "signed-integer-overflow",
-      "line": 328,
-      "program": "feature/override_arc",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "kind": "signed-integer-overflow",
-      "line": 328,
-      "program": "feature/override_disable",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "kind": "signed-integer-overflow",
-      "line": 328,
-      "program": "feature/override_jump",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "kind": "signed-integer-overflow",
-      "line": 328,
-      "program": "feature/override_long_line",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "kind": "signed-integer-overflow",
-      "line": 334,
-      "program": "tinyg2/gcode_tests__square_test1",
-      "sanitizer": "undefined"
     }
   ],
   "compiler": {
@@ -523,20 +488,6 @@
       "kind": "stack-buffer-overflow",
       "line": 375,
       "sanitizer": "address"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "finding": 40,
-      "kind": "signed-integer-overflow",
-      "line": 328,
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "finding": 40,
-      "kind": "signed-integer-overflow",
-      "line": 334,
-      "sanitizer": "undefined"
     }
   ],
   "sites_reported_by_other_compilers": [

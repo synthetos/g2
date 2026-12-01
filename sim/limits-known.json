@@ -107,7 +107,7 @@
         40
       ],
       "step": 48.72490108149663,
-      "tick": 11837980,
+      "tick": 11821863,
       "uncertainty": 8.154795166413505e-06
     },
     {
@@ -122,7 +122,7 @@
       "planner_step": 97.4508325084131,
       "program": "feature/arc_edge",
       "step": 97.45075940640572,
-      "tick": 35294943,
+      "tick": 35183427,
       "uncertainty": 0.00047157465543751356
     },
     {
@@ -240,36 +240,6 @@
       "step": 410.7379724170855,
       "tick": 200000,
       "uncertainty": 6.563220140083152e-05
-    },
-    {
-      "check": "B",
-      "delta": 0.13858308619199255,
-      "finding": 42,
-      "forward": 1.1642753060220106,
-      "kind": "perfect-deceleration entry mismatch",
-      "program": "short_collinear_stop",
-      "reverse": 1.3028583922140031,
-      "tolerance": 1.5528583922140032e-05
-    },
-    {
-      "check": "B",
-      "delta": 0.33094680008398614,
-      "finding": 42,
-      "forward": 2.2209893508900307,
-      "kind": "perfect-deceleration entry mismatch",
-      "program": "short_collinear_stop_fro_0.5",
-      "reverse": 2.551936150974017,
-      "tolerance": 2.801936150974017e-05
-    },
-    {
-      "check": "B",
-      "delta": 0.03126290641200424,
-      "finding": 42,
-      "forward": 0.6581949074280073,
-      "kind": "perfect-deceleration entry mismatch",
-      "program": "short_collinear_stop_fro_2",
-      "reverse": 0.6894578138400116,
-      "tolerance": 9.394578138400116e-06
     }
   ]
 }
