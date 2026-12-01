@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Corpus coverage measurement
 
 Baseline: simulator `e9ee545b`, unmodified g2core `e524b502`; 58 corpus programs, common setup, GNU gcov 16.2.1, `-O0 --coverage`, four independent workers. No new corpus programs were added. Counters are isolated per program and merged after execution; rerunning into existing counters is rejected.

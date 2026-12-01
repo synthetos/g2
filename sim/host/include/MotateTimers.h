@@ -27,14 +27,17 @@
  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 
 /*
  * MotateTimers.h - host stand-in (g2core simulator). What g2core's motion and stepper code use, with the same
- * logic as Motate/MotateProject/motate/Atmel_sam_common/SamTimers.h, but driven by the harness instead of
+ * logic as Motate/MotateProject/motate/Atmel_sam_common/SamTimers.h, but driven by the simulator instead of
  * hardware interrupts:
  * - SysTickTimer: a simulated millisecond clock; tick() does what the SysTick ISR does (count, run events);
  * - SysTickEvent / registerEvent / unregisterEvent: as Motate, except for a fix to registerEvent (see there);
- * - TimerChannel: records start/stop and software-triggered interrupts; the harness calls interrupt();
+ * - TimerChannel: records start/stop and software-triggered interrupts; the simulator calls interrupt();
  * - Timeout, delay.
  */
 #ifndef MOTATETIMERS_H_ONCE
@@ -63,7 +66,7 @@ struct SysTickEvent {
     SysTickEvent *next;
 };
 
-/// The board system tick. Only moves when the harness calls tick().
+/// The board system tick. Only moves when the simulator calls tick().
 struct HostSysTick {
     uint32_t now_ms = 0;
     SysTickEvent *firstEvent = nullptr;
@@ -122,7 +125,7 @@ inline void delay(uint32_t ms) {
 }
 
 /// Same logic as SamTimers.h: start_ == 0 means "not set" (so a Timeout set at tick 0 reads as unset there too;
-/// the board waits 400 ms before init, and so does the harness).
+/// the board waits 400 ms before init, and so does the simulator).
 struct Timeout {
     uint32_t start_ = 0, delay_ = 0;
 
@@ -149,7 +152,7 @@ struct Timeout {
     }
 };
 
-/// A hardware timer channel. g2core defines interrupt() (stepper.cpp); the harness calls it.
+/// A hardware timer channel. g2core defines interrupt() (stepper.cpp); the simulator calls it.
 template <uint8_t timerNum, uint8_t channelNum>
 struct TimerChannel {
     bool running = false;

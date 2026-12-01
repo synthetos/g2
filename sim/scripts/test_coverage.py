@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Coverage identities must union inline copies without losing unexecuted branches."""
 import gzip
 import json

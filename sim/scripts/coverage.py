@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Optional gcov measurement; isolated per-program counters, merged line/branch data and HTML."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +12,13 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+
+from compiler import command
+
+
+def gcov_command():
+    return [subprocess.check_output(command() + ["-print-prog-name=gcov"], text=True).strip()]
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'build-coverage'
@@ -83,7 +91,7 @@ def run_one(program, corpus, output, timeout, max_seconds):
             status = 'wall-timeout'
     seconds = time.monotonic() - start
     with (profile / 'gcov.log').open('w') as log:
-        gcov = subprocess.run(['gcov', '-j', '-b', '-c', *map(str, sorted(profile.glob('*.gcno')))],
+        gcov = subprocess.run(gcov_command() + ['-j', '-b', '-c', *map(str, sorted(profile.glob('*.gcno')))],
                               cwd=profile, stdout=log, stderr=subprocess.STDOUT).returncode
     if gcov:
         raise ValueError(f'{profile}: gcov failed ({gcov}); see gcov.log')
@@ -144,7 +152,7 @@ def render(output, merged, results):
     (folder / 'index.html').write_text(page_html('g2core simulator corpus coverage', text))
     summary = dict(programs=[{k: v for k, v in r.items() if k != 'files'} for r in results],
                    files=summaries, totals=totals, cpp_totals=cpp_totals,
-                   compiler=subprocess.check_output(['gcov', '--version'], text=True).splitlines()[0])
+                   compiler=subprocess.check_output(gcov_command() + ['--version'], text=True).splitlines()[0])
     (output / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     (output / 'merged.json').write_text(json.dumps(merged, separators=(',', ':')) + '\n')
     print(json.dumps(dict(totals=totals, cpp_totals=cpp_totals)), flush=True)

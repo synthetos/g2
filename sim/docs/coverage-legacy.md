@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # The 45 unused TinyG2 programs
 
 The source is TinyG2 history at `1bd18f9bdef7beed6fb7c5b8f7616e0655bdff08`, the parent of removal commit `16e91f89`. Its 46 headers under `TinyG2/tests` and `TinyG2/tests/gcode` convert with `scripts/import_tinyg2.py` into 70 G-code programs. All 25 currently selected TinyG2 programs match those conversions byte-for-byte, leaving **45**, not the previously documented 49. No other source for four additional programs was found. None of these candidates was added to the committed corpus.

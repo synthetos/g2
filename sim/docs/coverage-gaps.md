@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Regression risks and the next corpus additions
 
 This inventory accompanies the [measured coverage](coverage-summary.md),

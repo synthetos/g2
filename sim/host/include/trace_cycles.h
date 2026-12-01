@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_cycles.h - the cycles trace (--trace-cycles FILE): every call into the homing and probing cycles
  * (cycle_homing.cpp, cycle_probing.cpp) from another module, every call they make out, and how the canonical
@@ -6,7 +7,7 @@
  * with the active machine's state.
  *
  * Entries: the cycle starts (G28.2, G28.4, G38.x from the parser), cm_abort_homing / cm_abort_probing (from
- * feedhold), the per-pass callbacks when a cycle is running (idle passes are not recorded), and two the harness
+ * feedhold), the per-pass callbacks when a cycle is running (idle passes are not recorded), and two the simulator
  * records itself:
  *   "din_internal" [value, edge, input]   an input changed (the pin interrupt's dispatch to the internal
  *                                         handlers, where homing and probing listen); returns 1 if handled

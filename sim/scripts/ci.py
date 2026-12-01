@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """The local/CI recipe: build, test the simulator, run the corpus, compare, check motion limits."""
 import argparse
 import json
@@ -15,12 +16,12 @@ STAGES = ("build", "tests", "run", "compare", "limits")
 
 
 def commands(output, jobs):
-    binary = ROOT / "build/g2core-sim"
+    binary = Path(os.environ.get("G2CORE_SIM", ROOT / "build/g2core-sim")).resolve()
     setup = ROOT / "corpus/_setup.gcode"
     template = shlex.join([str(binary), "{program}", "--setup", str(setup), "--out", "{out}", "--meta", "{meta}"])
     runner = [sys.executable, str(ROOT / "scripts/recordings.py")]
     return {
-        "build": ["make", "-C", str(ROOT), f"-j{jobs}"] + ([f"CXX={os.environ['CXX']}"] if os.environ.get("CXX") else []),
+        "build": ["make", "-C", str(ROOT), f"-j{jobs}"],
         "tests": [sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "scripts")],
         "run": runner + ["run", "--no-build", "--jobs", str(jobs), "--output", str(output / "recordings")],
         "compare": runner + ["check", "--recordings", str(output / "recordings")],
@@ -40,6 +41,8 @@ def main():
         parser.error("jobs must be positive")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    if "G2CORE_SIM" in os.environ:
+        os.environ["G2CORE_SIM"] = str(Path(os.environ["G2CORE_SIM"]).resolve())
     recipe = commands(output, args.jobs)
     results = []
     for stage in STAGES if args.stage == "all" else (args.stage,):

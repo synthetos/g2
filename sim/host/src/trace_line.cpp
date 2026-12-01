@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_line.cpp - argument rendering shared by the seam traces (see trace_line.h).
  */
@@ -11,10 +12,6 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <map>
-#include <unistd.h>
-
-void sim_periodic();  // main.cpp: a known function to locate the symbol table at run time
 
 namespace trace {
 

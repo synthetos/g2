@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Forward-planning hint audit
 
 The override corpus exposed a speed step that also needs no override: after `G1 X20 F300`,
@@ -33,12 +36,10 @@ blocks in the timed reproducer were planned with factor 0.5; the last was planne
 The last carries MIXED_DECELERATION with `entry_changed=false`, then returns head length 0,
 body length 9.441637, tail length 0.558363, cruise 599.999939 and exit 0.
 
-## Scratch-only guard experiment
+## Guard experiment
 
 The experiment takes 2d only when `fp_EQ(entry_velocity, block->cruise_velocity)` is also true,
-with the equivalent `fp_eq` condition in the other engine. It changes no other hint handling.
-The scratch builds agree with each other across all 68 main recordings and all 68 metadata streams, comparing
-integer fields exactly and serialized floating fields as their original f32 bits.
+without changing any other hint handling. The experiment covered the then-current 68 programs.
 
 The guard removes all three new finding-48 entries. Eight programs change: `diagnostics`, `smoke`,
 `test_012_slow_moves`, `override_controls`, `override_disable`, `override_feed_jump`, `override_jump`
@@ -53,6 +54,6 @@ Full measured limit counts go from 964 to 960: A 956 to 952, C stays 5 and B sta
 All eight symmetry-case durations and verdicts are unchanged by this 2d guard. The separate #534
 correction is still required for the three failing short-collinear symmetry cases.
 
-The proposed condition was tested only in scratch worktrees; neither engine's committed motion
-code is changed here. Changed reference timings and the still-open endpoint accuracy questions
+The condition was tried but not adopted in the simulator source baseline. Changed reference timings
+and the still-open endpoint accuracy questions
 must be reviewed before any eventual fix is adopted.

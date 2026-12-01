@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Generate and reverse identical geometric paths; run either simulator without a shell."""
 import math
 import json

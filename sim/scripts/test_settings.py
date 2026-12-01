@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Settings sidecar integration: runtime state, ordered changes, and unchanged main output."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SIM = ROOT / "build/g2core-sim"
+SIM = Path(os.environ.get("G2CORE_SIM", ROOT / "build/g2core-sim"))
 
 
 @unittest.skipUnless(SIM.exists(), "build the simulator with make first")

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Constructed physical examples and honest expected-failure bookkeeping."""
 import copy
 import math
@@ -119,3 +120,18 @@ class LimitsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KnownEvidence(unittest.TestCase):
+    def test_every_field_is_checked(self):
+        original = dict(program="p", check="A", tick=1, axis=0, phase="end",
+                        step=3., bound=2., uncertainty=.1, planner_step=3., direction_excess=1.)
+        for field in ("step", "bound", "uncertainty", "planner_step", "direction_excess"):
+            changed = dict(original)
+            changed[field] += .01
+            self.assertEqual(compare_known([changed], [original])[0][0], "CHANGED")
+        self.assertEqual(compare_known([original], [dict(original, finding=41, kind="explanation")]), [])
+        changed = dict(original, uncertainty=.10000001)
+        self.assertEqual(compare_known([changed], [original]), [])
+        del changed["uncertainty"]
+        self.assertEqual(compare_known([changed], [original])[0][0], "CHANGED")

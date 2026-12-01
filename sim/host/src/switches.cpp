@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * switches.cpp - simulated switches: digital inputs driven by the machine's position (see switches.h).
  */
@@ -9,6 +10,7 @@
 #include "kinematics_cartesian.h"
 #include "recorder.h"
 #include "switches.h"
+#include <cmath>
 
 #include <cstdio>
 #include <cstdlib>
@@ -77,9 +79,10 @@ bool switches_add(const char *spec) {
     char axis = 0, op[3] = {0};
     int input = 0;
     float mm = 0;
-    if (sscanf(spec, "%d %c %2[<>=] %f", &input, &axis, op, &mm) != 4) { return false; }
+    char trailing;
+    if (sscanf(spec, "%d %c %2[<>=] %f %c", &input, &axis, op, &mm, &trailing) != 4) { return false; }
     const int a = axis_index(axis);
-    if (input < 1 || input > 10 || a < 0) { return false; }
+    if (!std::isfinite(mm) || input < 1 || input > 10 || a < 0) { return false; }
     Rule r{input, a, {op[0], op[1], 0}, mm, false, false};
     if (strcmp(r.op, "<") && strcmp(r.op, "<=") && strcmp(r.op, ">") && strcmp(r.op, ">=")) { return false; }
     rules.push_back(r);

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Block direction from summed step deltas, with a derived f32 quantisation bound.
 
 A block sum telescopes the absolute step endpoints. For motor m, the displacement error

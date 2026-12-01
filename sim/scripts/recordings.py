@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Run g2core-sim, compare main recordings, or regenerate references deliberately.
 
 Normal runs emit main JSONL and metadata only. Optional seam traces are available
@@ -150,7 +151,7 @@ def regenerate(programs, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ["run", "check", "regen", "survey"]:
+    for name in ["run", "check", "regen"]:
         command = sub.add_parser(name)
         command.add_argument("--jobs", type=int, default=4)
         command.add_argument("--binary", type=Path, default=BINARY)

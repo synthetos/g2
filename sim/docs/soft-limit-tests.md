@@ -1,4 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
 # Soft-limit regression cases
 
 Twenty programs exercise enabled, disabled and homed-state soft-limit decisions. They pin current

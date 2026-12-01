@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Parser and modal-group coverage inventory
 
 This lists every canonical G/M spelling in the active switch tables, plus conditional Marlin codes below. “Requested” is lexical evidence from executable corpus text, with parenthesized and semicolon comments removed; it is not a claim that every request passed validation or that all parameter branches are covered. The per-program gcov files establish executed dispatch/function lines. Shared aliases cannot be distinguished by a shared source line alone. Parameters and invalid spellings remain separate behavioral gaps.

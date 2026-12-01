@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Regression-driver failures must stay visible; reference writes are deliberate and reproducible."""
 import gzip
 import json

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # g2core-sim: recording format and implementation
 
 The simulator builds the unmodified g2core motion sources as a Linux program and runs G-code with
@@ -27,6 +30,11 @@ those captures can be large and should be streamed when analyzed.
 | `dwell` / `oobdwell` | a dwell queued for the steppers (in band / out of band) | `k`, `ms` |
 | `cmd` | a synchronous command reaching the steppers (M-codes etc.) | `k`, `type`, `line` |
 | `out` | an output pin changed (spindle enable/direction/PWM, coolant, digital outputs) | `k`, `pin`, `v` |
+| `in` | simulated digital input changed | `k`, `n` input number, `v` active state |
+| `pm` | motor power mode set | `k`, `m` zero-based motor, `v` mode |
+| `en` | motor enable output changed | `k`, `m`, `v` enabled state |
+| `me` | explicit motor enable-with-timeout call | `k`, `m`, `v` timeout in ms |
+| `md` | explicit motor disable call outside power-mode setting | `k`, `m` |
 | `tx` | a line the firmware sent to the host | `k`, `s` (the text) |
 | `end` | last line | `k`, `steps` (pulses per motor), `pos` (net position per motor), `hash` (FNV-1a of each motor's step and direction timeline) |
 
@@ -175,8 +183,9 @@ the reverse becomes 1.164275306 s. With the junction correction, the direction q
 under the derived uncertainty; 644 axis junctions lie within uncertainty of the bound. Two **executor-speed**
 residuals remain in `feature/arc_edge`, separate from finding 41: an outgoing Z endpoint overshoot and an
 incoming X speed after an arc error/clear. Their planner-derived jumps also exceed the bound; they are reported
-by separate kinds and their measured endpoint speeds in the diagnostic surveys. A fix branch updates
-its own `limits-known.json` after review. The Z case extends finding 40 (executor endpoint accuracy);
+by separate kinds and their measured endpoint speeds in the diagnostic surveys. A motion-code correction
+requires separately explained updates to `limits-known.json`. The Z case extends finding 40
+(executor endpoint accuracy);
 the X case is finding 43.
 The X case follows an invalid arc and alarm clear while an earlier arc still executes: the feedhold path
 assigns `mr->entry_velocity = mr->segment_velocity`, which still holds the preceding segment's start speed.
@@ -202,7 +211,7 @@ return values:
 {"t":"ret","r":0}                             the parser's status
 ```
 
-- Each of the 45 functions `gcode_parser.o` imports has a `--wrap` wrapper, generated from the object's own
+- Each of the 46 functions `gcode_parser.o` imports has a `--wrap` wrapper, generated from the object's own
   import list by `scripts/gen_traces.py` (output committed: `host/src/trace_wraps.cpp`, `host/trace_wraps.mk`),
   which generates the canonical-machine trace's wrappers too: one wrapper per symbol, a hook per trace.
 - Entry is hooked twice: `gcode_parser()` (text mode) and `gc_run_gc()` (JSON mode's `{"gc":...}`, which calls
@@ -215,7 +224,7 @@ return values:
 A trace of the canonical machine at its module boundary. It records every call into
 `canonical_machine.cpp` and `plan_arc.cpp` (one unit: the arc state is part of `cmMachine_t`) from another module
 (48 entry points: the parser's calls, `cm_arc_callback` from the controller, cycles, the planner runtime and
-start-up), every call it makes out (38 functions: `mp_aline` with the whole G-code
+start-up), every call it makes out (37 functions: `mp_aline` with the whole G-code
 state, `mp_dwell`, `mp_queue_command` with the callback's name, position setters, reports), and how its state
 changes:
 
@@ -241,9 +250,9 @@ changes:
 
 The trace observes the planner and the executor together (`planner.cpp`, `plan_line.cpp`,
 `plan_zoid.cpp`, `plan_exec.cpp`: they share the planner buffers, so they are one unit). It records every call
-into the unit from another module **with its DDA tick** (19 entry points: `mp_aline` and the other queueing
+into the unit from another module **with its DDA tick** (22 entry points: `mp_aline` and the other queueing
 calls from the canonical machine, and the interrupt-driven ones from the stepper, `mp_exec_move` and
-`mp_forward_plan`), every call it makes out (18 functions; above all `st_prep_line`, every segment), and the
+`mp_forward_plan`), every call it makes out (39 functions; above all `st_prep_line`, every segment), and the
 state it shares: the canonical machine's fields (it reads the rotation matrix and axis limits, and writes
 `hold_state` during feedhold), the kinematics object (`kn.*`) and which planner is active.
 
@@ -265,7 +274,7 @@ state it shares: the canonical machine's fields (it reads the rotation matrix an
   forward plan finds nothing to do (status 3). Identical consecutive groups (period 1 or 2, same tick spacing)
   become one `repeat` record: 36 MB of raw trace for the smoke program becomes 2 MB. A replay still runs every
   call.
-- Planner-callback calls that take the trivial early exit are not recorded at all; the harness predicts them
+- Planner-callback calls that take the trivial early exit are not recorded at all; the simulator predicts them
   with the same tests the callback makes and writes a `warn` record if a skipped call changed anything (none do
   in the corpus).
 - Shared state is compared as raw bytes first, and rendered as text only when the bytes differ, so recording
@@ -287,7 +296,7 @@ value. While a move runs the callbacks poll; identical consecutive groups are wr
   power mode to 2.
 - `corpus/tinyg2/` (25): programs from the original TinyG2 firmware's test headers (`tests/*.h`, `gcode/*.h`),
   converted by `scripts/import_tinyg2.py`. Each file's first line names its source.
-- `corpus/feature/` (20): small programs written for one feature each: smoke, dwells, feedhold + resume, feedhold +
+- `corpus/feature/` (63): small programs written for one feature each: smoke, dwells, feedhold + resume, feedhold +
   queue flush, feedhold + job kill (^D), job kill mid-move, feedhold with a Z lift, feedhold combinations (`~` during the deceleration, `!` during the return move, `!` when idle), homing X against a simulated switch (search, latch, backoffs), probing (G38.2 hit, G38.3 quiet miss, G38.4 away from contact, a G38.2 miss that alarms), a limit switch, the STOP and ALARM input actions, spindle and coolant synchronized with motion, arcs in all three planes (center and radius, plus a
   helix), `arc_edge` (every arc error, full circles with turns, negative R, inverse-time and inch arcs), inverse-time feed (G93), short-segment curves (a 315-chord circle and a 1440-segment spiral), and
   `parser_edge` (111 lines: comments, active comments, MSG, spacing and case, octal stripping, block delete,
@@ -315,6 +324,11 @@ The host behaves like a sender that has the whole file:
 - A line starting with `%` always triggers a queue flush in g2core's controller, even outside a hold
   (`controller.cpp`, `_dispatch_kernel`), although `xio.cpp` only treats `%` as a control character during a hold.
 
+Unknown `;@` directives, invalid or overflowing times, decreasing event times,
+invalid switch rules and lines longer than 511 payload bytes fail before startup,
+with the input filename and line number. Equal event times preserve file order.
+Line endings may be LF or CRLF, and the final line need not end in a newline.
+
 ## How time is simulated
 
 - The real `controller_run()` is the main loop. It never returns, so time is advanced from inside it:
@@ -336,14 +350,29 @@ The host behaves like a sender that has the whole file:
 
 (See deviation 3 for the transcendental functions.)
 
-The build uses the firmware's language flags (`-std=gnu++17 -fno-rtti -fno-exceptions`, as `arch/arm.mk`) plus
-`-m32 -msse2 -mfpmath=sse -ffp-contract=off -fno-fast-math`. That gives 32-bit `int`/`long`/pointers like the
-SAM3X, and strict IEEE single-precision float without fused multiply-add or x87 extended precision.
+The default simulated board is **gquintic-g**, whose `board/gquintic.mk` selects
+SAMS70N20 (`QUINTIC_N20=1`): Cortex-M7 with an FPU. Other gquintic variants
+select SAMS70N19. Motate's
+`platform/atmel_sam.mk` selects `-mfloat-abi=hard -mfpu=fpv5-d16`; `arch/arm.mk`
+selects Cortex-M7 Thumb code, GNU C++17, no RTTI and no exceptions. `Motate.mk`
+defaults to `-Os`. Those firmware files do not explicitly disable FP contraction.
 
-**Not proven:** that the ARM build rounds every float operation exactly like this. The Cortex-M3 has no FPU, so
-floats are done by libgcc's soft-float routines, which are IEEE-correct, and `-ffp-contract=off` stops the compiler
-fusing operations on either side. A comparison against a real board (step hash from the board's DDA) is the way
-to close this. It needs a SAM3X board running the firmware.
+The PC build shares the language flags, then uses
+`-m32 -msse2 -mfpmath=sse -ffp-contract=off -fno-fast-math` with `-O2`.
+This gives 32-bit int/long/pointers and strict single-precision operations without
+FMA contraction or x87 excess precision. Fixed float transcendental algorithms
+are described in deviation 3 and [math provenance](math-provenance.md).
+Compiler optimization, FMA, newlib versus host math, and undefined behavior can
+still change results. Byte-exact PC regression is **not proof of board equality**.
+
+Board timing is also material. The default gquintic timing is 400 kHz DDA,
+0.5 ms minimum segments and a 12-buffer secondary queue. The Due comparison
+timing profile uses 100 kHz, 1 ms and 10 buffers. Both use a 1 kHz dwell clock.
+The Due is SAM3X/Cortex-M3 with soft-float, unlike gquintic. A timing/queue profile
+does not emulate that processor, its math library, interrupts or pin topology.
+These constants are compile-time board choices, not runtime motion settings. Committed regression recordings
+continue to use gquintic. Board comparisons must match profile, settings and
+initial machine state and read `dda_hz` from the first record.
 
 ## Stand-ins (`host/`)
 
@@ -369,21 +398,20 @@ Each one avoids a crash or hang that a test program shouldn't depend on. All are
 
 1. **Null arguments to `mp_queue_command`** (finding 2): the wrapper substitutes zero arrays. On the board the
    nulls read flash at address 0, which is harmless; on a PC they crash. `mp_json_command` (M100) makes the
-   same call inside `planner.cpp`, out of `--wrap`'s reach, so the harness replaces it with the same three
+   same call inside `planner.cpp`, out of `--wrap`'s reach, so the simulator replaces it with the same three
    steps; its static callback is made linkable with `objcopy --globalize-symbol` on `build/planner.o` (no code
    change).
 2. **SysTick event list** (finding 3): `registerEvent` clears `next` when the list is empty. Without this, the
-   harness hangs on TinyG2's own `test_007_Mcodes`.
+   simulator hangs on TinyG2's own `test_007_Mcodes`.
 3. **Transcendental float functions come from musl/FreeBSD** (`host/src/libm_musl.cpp`: `cbrtf`, `hypotf`,
    `atan2f`, `sincosf`, `sinf`, `cosf`, linked with `--wrap`). Separate sine/cosine calls use the same
    kernels as the combined call, whether or not the compiler merges them. The libm is a platform detail: glibc's i386 `cbrtf`
    differs from the correctly rounded result in the last bit on 0.6% of inputs (12,069 of 2 million sampled),
-   enough to change a block's profile in 5 of the 35 programs; the firmware's newlib differs again. The
+   enough to change block profiles in an early corpus comparison; the firmware's newlib differs again. The
    musl/FreeBSD algorithms control these rounding differences. Correctly rounded `sqrtf` and exact
    integral rounding (`round`, `roundf`, `floor`) stay with the host. The object-import test rejects
    any other unwrapped math import, with one named exception: `cycle_jogging.o` uses host double
-   `pow`. Its recording still depends on that library; the Rust engine agreed on the corpus.
-   A deterministic double `pow` remains for the Cortex-M7/math-library task, separately reviewed.
+   `pow`. Its recording still depends on that library; a fixed double `pow` implementation is not included.
    The existing sine/cosine kernel also falls back to host `sincosf` for extremely large arguments
    (magnitude at least approximately 2^28 times pi/2); ordinary arc angles use the fixed kernels.
 4. **A hard reset ends the recording** (`host/src/board_hardware.cpp`): `hw_hard_reset()` (`^X` or a reset input)
@@ -392,13 +420,13 @@ Each one avoids a crash or hang that a test program shouldn't depend on. All are
 
 ## Findings in g2core
 
-Found while building the harness. Reported upstream on 2026-11-18, grouped by area: synthetos/g2 #519-#528 and
+Found while building the simulator. Reported upstream on 2026-11-18, grouped by area: synthetos/g2 #519-#528 and
 synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by design, defaults or harmless): 4, 5, 7,
 9, 13, 15. This list describes the source baseline `e524b502`; later fixes must update the regression expectations.
 
 1. **`d_in[]` lists 9 of the 10 inputs** on gquintic (also G2v9 and ArduinoDue). It dates from 2017, while
    `din10` was edited in 2020. If input 10 is used for homing or probing, `gpio_read_input` reads through a null
-   pointer. Verdict: an oversight. The harness keeps it, so its results match the firmware.
+   pointer. Verdict: an oversight. The simulator keeps it, so its results match the firmware.
 2. **Twelve `mp_queue_command(fn, nullptr, nullptr)` calls** (eleven callers plus `mp_json_command`), and
    `mp_queue_command` copies AXES values from both pointers. Harmless on SAM, where address 0 is readable flash.
 3. **Motate's SysTick event list can call an unregistered event.** In `SamTimers.h`, `registerEvent` into an
@@ -417,7 +445,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 7. **Motor 2's default travel per revolution is 40 mm** (a belt), so Y gets 32× fewer steps than X in the default
    settings.
 8. **The `Stepper` base class ignores `setPowerMode`**, so on gQuintic motor 5 (a `StepDirHobbyServo`, which
-   doesn't override it) `$5pm` always reads back 0. The harness's motors copy the board's drivers
+   doesn't override it) `$5pm` always reads back 0. The simulator's motors copy the board's drivers
    (host_motor.h), so this is now what the recordings show.
 9. **G28/G30 block the main loop** while waiting for planner buffers (`_goto_stored_position`). It works on the
    board, because interrupts free buffers, but it breaks g2core's non-blocking main-loop rule.
@@ -481,7 +509,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 28. **`{"dw":1}` prints from address 0.** `set_noop` tests `flags & TYPE_STRING` (a bit test with 3), so `dw`,
     `n` and `msg` with a number become strings with no string stored, and `json_serialize` copies from a null
     pointer: a crash on the host, garbage from the vector table on the board (`n` is not echoed, so only `dw`
-    and `msg` show it). The `json_protocol` program leaves this request out because the harness can't record it.
+    and `msg` show it). The `json_protocol` program leaves this request out because the simulator can't record it.
 29. **The text parser reads past a trailing comma.** `_text_parser_kernal` drops commas with
     `*wr = *(++rd)`; when the comma is the last character, `rd` lands on the terminator and the loop's `rd++`
     steps past it, reading the previous line's bytes.
@@ -549,7 +577,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
     but a different shortcut and consequence. Upstream: synthetos/g2#535.
 
 The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
-cases and a scratch-only guard experiment. No fix for 46–48 is included in the tester branch.
+cases and a guard experiment. No fix for 46–48 is included in this source baseline.
 The 88-program known set contains 956 check-A entries (953 finding 41, three finding 48),
 five intentional abrupt stops and three finding-42 symmetry failures: 964 total.
 
@@ -580,7 +608,19 @@ defect candidates, and newly exercised sanitizer finding 30. The motion-limit vi
 ### Compiler-dependent overlap diagnostics
 
 Findings 44 and 45 are reported by GCC 16's AddressSanitizer, not by the CI
-compiler (GCC 14.2.0); the downloaded GCC 13 rehearsal artifact also lacks these
-two reports. They remain defects even when an instrumented build does not report
+compiler (GCC 14.2.0); GCC 13 does not report them either. They remain defects even when an instrumented build does not report
 them. The sanitizer known set records the reviewed CI compiler and actual observed
 sites; differences on other compilers remain visible but are not judged against it.
+
+## Stable names and documentation counts
+
+The serialized `harness` field and `HARNESS_VERSION` identifier remain the format
+version; renaming the field would invalidate every reference. Existing test-file
+names and test identifiers containing `harness` or `golden` are retained for
+script compatibility; prose uses simulator and reference recording. Serial port,
+control-flow branch and controller task refer to actual firmware concepts.
+
+Corpus counts are checked against the files by `test_documentation.py`. Trace
+counts describe the default optimized build; optional trace-build tests derive
+them from object symbols using `gen_traces.sets()`. Historical coverage counts
+are explicitly measurements of the named earlier corpus, not current totals.

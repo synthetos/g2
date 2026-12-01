@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Convert TinyG2's canned test programs (C string literals in tests/*.h and gcode/*.h) to corpus .gcode files.
 
 TinyG2 stores each program as `const char name[] PROGMEM = "line\\n\\` ... `";` (or `const char PROGMEM name[]`).

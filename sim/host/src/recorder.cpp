@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * recorder.cpp - writes the main recording (recorder.h) and intercepts the executor -> stepper calls.
  *
@@ -9,8 +10,6 @@
 #include "meta_record.h"
 #ifdef G2_SIM_TRACES
 #include "trace_line.h"
-#endif
-#ifdef G2_SIM_TRACES
 #include "trace_planner.h"
 #endif
 

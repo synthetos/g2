@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Quantisation examples constructed by rounding the same absolute-position subtraction as g2core."""
 import math
 import unittest

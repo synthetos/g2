@@ -26,12 +26,15 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 
 /*
  * host_motor.h - the g2core simulator's motor: a g2core Stepper that records instead of driving pins.
  *
  * stepper.cpp's DDA interrupt calls stepStart() on the tick a step is due and stepEnd() on the next tick;
- * setDirection() comes from the loader. The harness writes these to the step timeline with the DDA tick
+ * setDirection() comes from the loader. The simulator writes these to the step timeline with the DDA tick
  * number (host/src/recorder.cpp).
  *
  * Power: the gQuintic board's drivers, copied exactly so the enable outputs behave as on the board.

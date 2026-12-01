@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /* Optional settings sidecar. Main-record ordinals disambiguate changes sharing a DDA tick. */
 #ifndef META_RECORD_H
 #define META_RECORD_H

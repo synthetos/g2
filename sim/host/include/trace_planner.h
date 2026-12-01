@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_planner.h - the planner trace (--trace-planner FILE): every call into the planner/exec unit (planner.cpp,
  * plan_line.cpp, plan_zoid.cpp, plan_exec.cpp, and cycle_feedhold.cpp, which writes planner and runtime state
@@ -17,7 +18,7 @@
  *                                                              and their own calls out
  *   {"t":"repeat","p":2,"n":N}                                the last p entry groups repeat N more groups,
  *                                                              each at the same tick spacing as its original
- *   {"t":"warn","m":"..."}                                    the harness's planner-callback filter was wrong
+ *   {"t":"warn","m":"..."}                                    the simulator's planner-callback filter was wrong
  *   "irq":1 on an enter record                                the entry was made inside a tick's interrupts (an
  *                                                              input handler, the exec and loader interrupts)
  *   {"t":"busy","k":<tick>,"v":0|1}                           is_a_toolhead_busy()'s answer changed (the
@@ -36,7 +37,7 @@
  *
  * Entries leave out pure getters (mp_get_*, mp_planner_is_full, ...) and the main-loop mp_planner_callback()
  * calls that take its trivial early exit (100,000 per simulated second), and cm_operation_runner_callback() calls
- * with nothing to do; the harness predicts those exactly,
+ * with nothing to do; the simulator predicts those exactly,
  * and writes a "warn" record if a call it skipped changed anything.
  */
 #ifndef TRACE_PLANNER_H_ONCE
