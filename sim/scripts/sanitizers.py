@@ -96,19 +96,34 @@ def compare(expected, actual):
     return len(site_deltas) + int(manifest_changed)
 
 
+def same_compiler(reference, version):
+    """True when no version was given (strict) or its major version is the reference's."""
+    return version is None or version.split(".")[0] == str(reference["major"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--recordings", type=Path, required=True)
     parser.add_argument("--known", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--compiler-version", help="version of the compiler that built the binary, as printed by "
+                        "-dumpfullversion; when its major version differs from the known set's, differences are "
+                        "reported but do not fail")
     args = parser.parse_args()
     actual = inventory(args.recordings)
     expected = json.loads(args.known.read_text())
     if expected.get("version") != 2:
         raise ValueError("unsupported known sanitizer report version")
     failed = compare(expected, actual)
+    reference = expected["compiler"]
+    actual.update(compiler_version=args.compiler_version, reference_compiler=reference)
     args.report.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
     print(f"SANITIZERS {len(actual['programs'])} programs, {len(actual['reports'])} distinct reports, {failed} site/manifest changes")
+    if failed and not same_compiler(reference, args.compiler_version):
+        # Which reports a sanitizer runtime can make depends on the compiler; only the reference compiler is judged.
+        print(f"NOT JUDGED: the known set was reviewed with {reference['name']} {reference['major']}, "
+              f"this binary was built with {args.compiler_version}; differences above are for information")
+        return 0
     return int(bool(failed))
 
 

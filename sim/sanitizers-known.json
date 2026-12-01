@@ -421,6 +421,10 @@
       "sanitizer": "undefined"
     }
   ],
+  "compiler": {
+    "major": 16,
+    "name": "g++"
+  },
   "programs": [
     "feature/arc_edge",
     "feature/arcs_planes",

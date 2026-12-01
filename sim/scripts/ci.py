@@ -3,6 +3,7 @@
 """The local/CI recipe: build, test the simulator, run the corpus, compare, check motion limits."""
 import argparse
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -19,7 +20,7 @@ def commands(output, jobs):
     template = shlex.join([str(binary), "{program}", "--setup", str(setup), "--out", "{out}", "--meta", "{meta}"])
     runner = [sys.executable, str(ROOT / "scripts/recordings.py")]
     return {
-        "build": ["make", "-C", str(ROOT), f"-j{jobs}"],
+        "build": ["make", "-C", str(ROOT), f"-j{jobs}"] + ([f"CXX={os.environ['CXX']}"] if os.environ.get("CXX") else []),
         "tests": [sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "scripts")],
         "run": runner + ["run", "--no-build", "--jobs", str(jobs), "--output", str(output / "recordings")],
         "compare": runner + ["check", "--recordings", str(output / "recordings")],

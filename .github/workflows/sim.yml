@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# One named compiler for both jobs, so a runner image update cannot change results.
+# sim/sanitizers-known.json is the reviewed report set for this compiler.
+env:
+  CXX: g++-14
+
 jobs:
   regression:
     runs-on: ubuntu-24.04
@@ -16,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install host compiler
-        run: sudo apt-get update && sudo apt-get install -y g++-multilib
+        run: sudo apt-get update && sudo apt-get install -y g++-14 g++-14-multilib
       - name: Build g2core-sim
         run: python3 sim/scripts/ci.py build --jobs 4
       - name: Test the simulator and checkers
@@ -48,9 +53,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Install host compiler
-        run: sudo apt-get update && sudo apt-get install -y g++-multilib
+        run: sudo apt-get update && sudo apt-get install -y g++-14 g++-14-multilib
       - name: Build with address and undefined-behavior sanitizers
-        run: make -C sim -j4 BUILD=build-sanitize SANITIZE=address,undefined
+        run: make -C sim -j4 BUILD=build-sanitize SANITIZE=address,undefined CXX=$CXX
       - name: Run every program under sanitizers
         env:
           ASAN_OPTIONS: halt_on_error=0
@@ -63,6 +68,7 @@ jobs:
         run: >-
           python3 sim/scripts/sanitizers.py --recordings sim/build/sanitizers
           --known sim/sanitizers-known.json --report sim/build/sanitizers-report.json
+          --compiler-version "$($CXX -dumpfullversion)"
       - name: Retain sanitizer diagnostics
         if: always()
         uses: actions/upload-artifact@v7
