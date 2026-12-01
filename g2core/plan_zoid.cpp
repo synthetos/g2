@@ -214,7 +214,7 @@ stat_t mp_calculate_ramps(mpBlockRuntimeBuf_t* block, mpBuf_t* bf, const float e
 
         // MIXED_DECELERATION (2d) 2 segment BT deceleration move
         // Only possible if the entry has not changed since hinting.
-        else if (bf->hint == MIXED_DECELERATION) {
+        else if (bf->hint == MIXED_DECELERATION && fp_EQ(entry_velocity, block->cruise_velocity)) {
             block->tail_length = mp_get_target_length(block->exit_velocity, block->cruise_velocity, bf);
             block->body_length = bf->length - block->tail_length;
             if (block->body_length < 0) {
