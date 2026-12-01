@@ -85,3 +85,14 @@ class SanitizerReports(unittest.TestCase):
             (root / 'one.stderr.txt').write_text('')
             report = sanitizers.inventory(root)
             self.assertEqual(report['reports'][0]['kind'], 'exit-without-diagnostic')
+
+class UnreadableCompilerVersion(unittest.TestCase):
+    def test_empty_or_malformed_version_is_an_error(self):
+        reference = {"name": "g++", "major": 14}
+        for bad in ("", "   ", "g++", ".2.0"):
+            with self.assertRaises(ValueError):
+                sanitizers.same_compiler(reference, bad)
+        self.assertTrue(sanitizers.same_compiler(reference, "14.2.0"))
+        self.assertFalse(sanitizers.same_compiler(reference, "16.2.1"))
+        self.assertFalse(sanitizers.same_compiler(reference, None))
+

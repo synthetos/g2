@@ -83,7 +83,8 @@ compares the known kind/file/line sites in `sanitizers-known.json`, and flags ne
 Which reports a sanitizer runtime can make depends on the compiler, so the known set names the compiler it was
 reviewed with (the one CI pins, `g++-14`). With `--compiler-version` from another major version, or no compiler identified, the differences
 are printed and not judged. Two overlapping `strcpy` calls in `config.cpp` (lines 530 and 605) are reported only
-by newer compilers; they are kept under `sites_reported_by_other_compilers`.
+by newer compilers; they are kept under `sites_reported_by_other_compilers` as a record. The comparison does
+not read that key.
 The known set maps each site to a finding number. Its `baseline_reports` snapshot is evidence for
 nongating per-program deltas, which are always included in the JSON artifact. Unlike exact motion-limit
 entries, undefined-behavior manifestations depend on stack layout: removing trace wrappers changed which

@@ -97,8 +97,16 @@ def compare(expected, actual):
 
 
 def same_compiler(reference, version):
-    """Judge the reviewed GCC major; unidentified builds are informational."""
-    return version is not None and version.split(".")[0] == str(reference["major"])
+    """Judge the reviewed GCC major; unidentified builds are informational.
+
+    A version that was asked for but could not be read (empty or not numeric) is an error, so a
+    broken compiler query cannot turn a failing comparison into an unjudged pass."""
+    if version is None:
+        return False
+    major = version.strip().split(".")[0]
+    if not major.isdigit():
+        raise ValueError(f"unreadable compiler version {version!r}")
+    return major == str(reference["major"])
 
 
 def main():
