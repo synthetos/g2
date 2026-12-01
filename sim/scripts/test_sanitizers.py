@@ -39,6 +39,36 @@ class SanitizerReports(unittest.TestCase):
                 self.assertEqual(len(result['reports']), 1)
                 self.assertEqual('NOT JUDGED' in output.getvalue(), status == 0)
 
+    def test_cli_rejects_malformed_compiler_before_reading_inventory(self):
+        for version in ('', ' ', 'unknown', '14.bad', '14.', '14..2', '14.2.0 extra', '１４.２'):
+            args = ['sanitizers', '--recordings', 'unused', '--known', 'unused',
+                    '--report', 'unused', '--compiler-version', version]
+            error = io.StringIO()
+            with patch('sys.argv', args), contextlib.redirect_stderr(error):
+                with self.assertRaises(SystemExit) as result:
+                    sanitizers.main()
+            self.assertEqual(result.exception.code, 2)
+            self.assertIn('unreadable compiler version', error.getvalue())
+
+    def test_other_compiler_site_is_identified_but_reference_still_fails(self):
+        site = dict(sanitizer='address', kind='strcpy-param-overlap', file='g2core/config.cpp', line=605)
+        known = dict(programs=['one'], sites=[], baseline_reports=[],
+                     sites_reported_by_other_compilers=[dict(site, finding=44, reported_by='g++ 16.2')])
+        for judged in (False, True):
+            actual = dict(programs=['one'], reports=[dict(site, program='one')])
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(sanitizers.compare(known, actual, reference_compiler=judged), int(judged))
+            delta = actual['site_deltas'][0]
+            self.assertEqual(delta['change'], 'ADDED' if judged else 'KNOWN_OTHER_COMPILER')
+            self.assertEqual('ADDED SITE' in output.getvalue(), judged)
+            if not judged:
+                self.assertIn('KNOWN FROM g++ 16.2', output.getvalue())
+                self.assertEqual(delta['finding'], 44)
+                self.assertEqual(delta['reported_by'], 'g++ 16.2')
+            self.assertEqual(len(actual['reports']), 1)
+            self.assertEqual(len(actual['program_deltas']), 1)
+
     def test_deduplicates_kind_file_line_without_addresses(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'stderr'

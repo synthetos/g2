@@ -81,32 +81,41 @@ def sites(reports):
         (r["sanitizer"], r["kind"], r["file"], r["line"]) for r in reports})]
 
 
-def compare(expected, actual):
+def compare(expected, actual, reference_compiler=True):
     site_deltas = entries_delta(sites(expected["sites"]), sites(actual["reports"]))
     program_deltas = entries_delta(expected["baseline_reports"], actual["reports"])
     manifest_changed = expected["programs"] != actual["programs"]
     if manifest_changed:
         print("CHANGED sanitizer program manifest")
+    other = {json.dumps(sites([entry])[0], sort_keys=True): entry
+             for entry in expected.get("sites_reported_by_other_compilers", [])}
     for delta in site_deltas:
-        print(delta["change"], "SITE", json.dumps(delta["report"], sort_keys=True))
+        prior = other.get(json.dumps(delta["report"], sort_keys=True))
+        if not reference_compiler and delta["change"] == "ADDED" and prior:
+            delta.update(change="KNOWN_OTHER_COMPILER", reported_by=prior["reported_by"],
+                         finding=prior.get("finding"))
+            print("KNOWN FROM", prior["reported_by"], "SITE", json.dumps(delta["report"], sort_keys=True))
+        else:
+            print(delta["change"], "SITE", json.dumps(delta["report"], sort_keys=True))
     for delta in program_deltas:
         print("OBSERVATION", delta["change"], json.dumps(delta["report"], sort_keys=True))
     actual.update(version=2, site_deltas=site_deltas, program_deltas=program_deltas,
                   manifest_changed=manifest_changed)
-    return len(site_deltas) + int(manifest_changed)
+    return sum(delta["change"] != "KNOWN_OTHER_COMPILER" for delta in site_deltas) + int(manifest_changed)
+
+
+def compiler_major(version):
+    """Missing identification is informational; a failed or malformed query is an error."""
+    if version is None:
+        return None
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", version):
+        raise ValueError(f"unreadable compiler version {version!r}; expected numeric dotted version")
+    return version.split(".")[0]
 
 
 def same_compiler(reference, version):
-    """Judge the reviewed GCC major; unidentified builds are informational.
-
-    A version that was asked for but could not be read (empty or not numeric) is an error, so a
-    broken compiler query cannot turn a failing comparison into an unjudged pass."""
-    if version is None:
-        return False
-    major = version.strip().split(".")[0]
-    if not major.isdigit():
-        raise ValueError(f"unreadable compiler version {version!r}")
-    return major == str(reference["major"])
+    """Judge the reviewed GCC major, including later point releases."""
+    return compiler_major(version) == str(reference["major"])
 
 
 def main():
@@ -117,16 +126,21 @@ def main():
     parser.add_argument("--compiler-version", help="version of the compiler that built the binary, as printed by "
                         "-dumpfullversion; a different major or unidentified version reports differences without failing")
     args = parser.parse_args()
+    try:
+        compiler_major(args.compiler_version)
+    except ValueError as error:
+        parser.error(str(error))
     actual = inventory(args.recordings)
     expected = json.loads(args.known.read_text())
     if expected.get("version") != 2:
         raise ValueError("unsupported known sanitizer report version")
-    failed = compare(expected, actual)
     reference = expected["compiler"]
+    judged = same_compiler(reference, args.compiler_version)
+    failed = compare(expected, actual, reference_compiler=judged)
     actual.update(compiler_version=args.compiler_version, reference_compiler=reference)
     args.report.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
     print(f"SANITIZERS {len(actual['programs'])} programs, {len(actual['reports'])} distinct reports, {failed} site/manifest changes")
-    if not same_compiler(reference, args.compiler_version):
+    if not judged:
         # Which reports a sanitizer runtime can make depends on the compiler; only the reference compiler is judged.
         print(f"NOT JUDGED: reference was made with {reference['name']} {reference['version']}; "
               f"this binary's compiler version is {args.compiler_version or 'unknown'}; "
