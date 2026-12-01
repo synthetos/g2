@@ -4,7 +4,7 @@
  * spin_waits.cpp - main-loop busy-waits: let the simulated interrupts run while g2core spins.
  *
  * _goto_stored_position() (G28, G30) waits for a planner buffer with `while (mp_planner_is_full(mp));`. On the
- * board the stepper and exec interrupts keep running during the spin and free a buffer. In the harness,
+ * board the stepper and exec interrupts keep running during the spin and free a buffer. In the simulator,
  * interrupts only run between controller passes, so the spin would never end.
  *
  * The wrapper detects a spin: a "full" answer when the previous answer was also "full" and no simulated time has

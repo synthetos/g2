@@ -154,10 +154,22 @@ and explain the newly exposed defects, including a speed step on an ordinary fee
 
 Simulator code follows the repository's GPLv2 license; see [the project license](../LICENSE) and
 [GPLv2 text](../g2core/LICENSE-gpl-2.0.txt). Adapted g2core/Motate portions retain their original copyright
-and component exceptions in the relevant files. `host/src/libm_musl.cpp` is adapted from the Rust libm crate, version 0.2.16,
+and component exceptions in the relevant files; see the [source inventory](docs/source-notices.md). `host/src/libm_musl.cpp` is adapted from the Rust libm crate, version 0.2.16,
 which derives from musl and FreeBSD. It retains the MIT copyright/permission and SunPro notices
 (`MIT AND SunPro`); `hypotf` is musl MIT code. See [math provenance](docs/math-provenance.md)
 for the function-by-function sources and the limits of the adaptation. Imported corpus files identify their TinyG2 source in their first comment.
 
 The [soft-limit cases](docs/soft-limit-tests.md) cover every axis boundary, disabled limits and arcs,
 including the current soft-limit failures and their coverage measurements.
+
+Compiler selection follows the environment's `CXX` and `CC` (or make command-line
+assignments). The build signature records both compiler identities and effective
+flags; changing them rebuilds objects in the same build directory. Compiler
+queries use `CXX`, including the math-import audit and the matching gcov tool for
+coverage. `G2CORE_SIM` selects an existing executable consistently for recording,
+integration-test and motion-limit runs; it does not change what `make` builds.
+Known-violation matching compares every recorded field, including uncertainty,
+planner step and direction excess. Numeric evidence uses relative/absolute
+tolerance 1e-6; field presence and nonnumeric evidence must match exactly.
+Human annotations (`finding`, `kind`, `cause`, `cross_check`, `junction_corrected`,
+`related`) exist only in the known table and are excluded from evidence matching.

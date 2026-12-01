@@ -9,11 +9,12 @@ import unittest
 from pathlib import Path
 
 import recordings
+from compiler import command
 
 # Correctly rounded sqrt or exact integral rounding: host implementations are suitable.
 EXACT_HOST = {"sqrtf", "round", "roundf", "floor"}
-# Non-exact exception: jogging alone uses double pow. The Cortex-M7/math-library
-# task must settle this separately; no passthrough wrapper pretends to make it fixed.
+# Non-exact exception: jogging alone uses host double pow. Its result can depend
+# on host libm; no passthrough wrapper makes this a fixed algorithm.
 PENDING = {("cycle_jogging.o", "pow")}
 
 
@@ -42,7 +43,7 @@ class MathImports(unittest.TestCase):
                 f"BUILD={build}"]
         objects = output(*make, "print-motion-objects")
         wrappers = set(output(*make, "print-wrappers"))
-        libm = output("g++", "-m32", "-print-file-name=libm.so.6")[0]
+        libm = output(*command(), "-m32", "-print-file-name=libm.so.6")[0]
         self.assertTrue(Path(libm).is_file(), "32-bit libm must be available for the audit")
         exports = {word.split("@")[0] for word in output("nm", "-D", "--defined-only", libm)}
         imports = set()

@@ -71,4 +71,4 @@ HostAnalogInput ai4{AI4_ENABLED, AI4_TYPE, AI4_CIRCUIT};
 gpioAnalogInput* const a_in[] = {&ai1, &ai2, &ai3, &ai4};
 
 void outputs_reset(void) {}  // as the board: nothing to do
-void inputs_reset(void) {}   // the board starts analog sampling here; the harness has no analog inputs
+void inputs_reset(void) {}   // the board starts analog sampling here; the simulator has no analog inputs

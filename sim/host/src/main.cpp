@@ -79,8 +79,8 @@ extern fwd_plan_timer_type fwd_plan_timer;
 bool xio_host_load(const char *path);
 bool xio_host_drained();
 
-bool sim_in_irq = false;
-uint32_t sim_end_ms = 0;  // ";@end <ms>" (xio_host.cpp): end the recording at this machine time  // inside tick(): the simulated interrupts (trace_planner.h marks entries made here)
+bool sim_in_irq = false;  // inside tick(): simulated interrupts (trace_planner.h)
+uint32_t sim_end_ms = 0;  // ";@end <ms>" (xio_host.cpp): end the recording at this machine time
 
 namespace {
 constexpr uint32_t TICKS_PER_MS = FREQUENCY_DDA / 1000;
@@ -127,7 +127,12 @@ bool motion_idle() {
 }
 
 void usage() {
-    fprintf(stderr, "usage: g2core-sim <program> [--setup file] [--out file] [--meta file] [--steps file] [--max-seconds N]\n");
+    fprintf(stderr, "usage: g2core-sim <program> [--setup file] [--out file] [--meta file] [--steps file] [--max-seconds N]\n"
+                    "       [--dump-config file] [--dump-status file]\n"
+#ifdef G2_SIM_TRACES
+                    "       [--trace-parser file] [--trace-cm file] [--trace-planner file] [--trace-cycles file]\n"
+#endif
+                    );
     exit(2);
 }
 }  // namespace

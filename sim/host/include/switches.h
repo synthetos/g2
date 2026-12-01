@@ -9,7 +9,7 @@
  *
  * The rules are evaluated after every DDA tick in which a motor stepped. A change drives the input's level,
  * which runs the pin-change handler as the board's input interrupt would (homing, probing, limit, e-stop
- * actions), between two ticks like the harness's other interrupts. Each change is recorded as
+ * actions), between two ticks like the simulator's other interrupts. Each change is recorded as
  * {"t":"in","k":<tick>,"n":<input>,"v":0|1} (v: active).
  */
 #ifndef SWITCHES_H_ONCE

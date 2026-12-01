@@ -13,8 +13,42 @@
 #include <cstring>
 #include <map>
 #include <unistd.h>
+#include <sys/wait.h>
+#include <cerrno>
 
 void sim_periodic();  // main.cpp: a known function to locate the symbol table at run time
+
+namespace {
+FILE *open_symbols(bool sizes, pid_t &child) {
+    char exe[4096];
+    const ssize_t length = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
+    if (length < 0 || length == sizeof(exe) - 1) { return nullptr; }
+    exe[length] = 0;
+    int pipes[2];
+    if (pipe(pipes) != 0) { return nullptr; }
+    child = fork();
+    if (child == 0) {
+        close(pipes[0]);
+        if (dup2(pipes[1], STDOUT_FILENO) < 0) { _exit(127); }
+        close(pipes[1]);
+        if (sizes) { execlp("nm", "nm", "-C", "-S", "--defined-only", "--", exe, (char *)nullptr); }
+        else { execlp("nm", "nm", "-C", "--defined-only", "--", exe, (char *)nullptr); }
+        _exit(127);
+    }
+    close(pipes[1]);
+    if (child < 0) { close(pipes[0]); return nullptr; }
+    FILE *stream = fdopen(pipes[0], "r");
+    if (!stream) {
+        close(pipes[0]);
+        while (waitpid(child, nullptr, 0) < 0 && errno == EINTR) {}
+    }
+    return stream;
+}
+void close_symbols(FILE *stream, pid_t child) {
+    fclose(stream);
+    while (waitpid(child, nullptr, 0) < 0 && errno == EINTR) {}
+}
+}  // namespace
 
 namespace trace {
 
@@ -59,11 +93,8 @@ std::string function_name(const void *fn) {
         loaded = true;
         std::map<uintptr_t, std::string> raw;
         uintptr_t anchor = 0;
-        // resolve the path here: inside popen's shell, /proc/self would be nm itself
-        char exe[512] = {};
-        if (readlink("/proc/self/exe", exe, sizeof(exe) - 1) < 0) { return "?"; }
-        std::string cmd = std::string("nm -C --defined-only '") + exe + "'";
-        FILE *p = popen(cmd.c_str(), "r");
+        pid_t child;
+        FILE *p = open_symbols(false, child);
         char line[1024];
         while (p && fgets(line, sizeof(line), p)) {
             unsigned long addr;
@@ -75,7 +106,7 @@ std::string function_name(const void *fn) {
             if (n == "sim_periodic()") { anchor = addr; }
             raw[addr] = n.substr(0, n.find('('));
         }
-        if (p) { pclose(p); }
+        if (p) { close_symbols(p, child); }
         const uintptr_t slide = (uintptr_t)(void *)&sim_periodic - anchor;
         for (auto &kv : raw) { names[kv.first + slide] = kv.second; }
     }
@@ -94,10 +125,8 @@ std::string data_name(const void *p) {
         loaded = true;
         std::map<uintptr_t, Sym> raw;
         uintptr_t anchor = 0;
-        char exe[512] = {};
-        if (readlink("/proc/self/exe", exe, sizeof(exe) - 1) < 0) { return "?"; }
-        std::string cmd = std::string("nm -C -S --defined-only '") + exe + "'";
-        FILE *f = popen(cmd.c_str(), "r");
+        pid_t child;
+        FILE *f = open_symbols(true, child);
         char line[1024];
         while (f && fgets(line, sizeof(line), f)) {
             unsigned long addr, size;
@@ -108,7 +137,7 @@ std::string data_name(const void *p) {
             if (!strcmp(name, "cm1")) { anchor = addr; }
             raw[addr] = {size, name};
         }
-        if (f) { pclose(f); }
+        if (f) { close_symbols(f, child); }
         const uintptr_t slide = (uintptr_t)(void *)&cm1 - anchor;
         for (auto &kv : raw) { syms[kv.first + slide] = kv.second; }
     }

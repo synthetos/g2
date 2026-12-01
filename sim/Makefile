@@ -7,7 +7,9 @@ OPT ?= -O2
 SANITIZE ?=
 # Upstream motion sources compile unmodified; host/include shadows the hardware headers they reach.
 G2       := ../g2core
-CXX      := g++
+CXX      ?= g++
+CC       ?= cc
+export CXX CC CPPFLAGS CXXFLAGS LDFLAGS
 CXXFLAGS := -std=gnu++17 -fno-rtti -fno-exceptions -m32 -msse2 -mfpmath=sse -ffp-contract=off -fno-fast-math $(OPT) -g \
             -Wall -Wno-unknown-pragmas -MMD -MP   # -MMD -MP: rebuild when any included header changes
 CPPFLAGS := -Ihost/include -I$(G2) -I$(G2)/device/esc_spindle -DSETTINGS_FILE=settings_default.h -DG2_HOST_SIM=1
@@ -55,6 +57,14 @@ $(BUILD)/g2core-sim: $(OBJS) $(HOST_OBJS)
 $(BUILD):
 	mkdir -p $(BUILD)
 
+$(OBJS) $(HOST_OBJS): $(BUILD)/compiler.json
+
+# Recheck compiler identity and flags each invocation, touching only on change.
+$(BUILD)/compiler.json: FORCE | $(BUILD)
+	python3 scripts/compiler.py $@
+
+FORCE:
+
 $(BUILD)/host_%.o: host/src/%.cpp Makefile | $(BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 $(BUILD)/%.o: $(G2)/%.cpp Makefile | $(BUILD)
@@ -82,4 +92,4 @@ endif
 
 clean:
 	rm -rf $(BUILD)/*
-.PHONY: all clean traces unoptimized print-motion-objects print-wrappers coverage
+.PHONY: FORCE all clean traces unoptimized print-motion-objects print-wrappers coverage

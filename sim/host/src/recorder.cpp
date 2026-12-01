@@ -9,8 +9,6 @@
 #include "meta_record.h"
 #ifdef G2_SIM_TRACES
 #include "trace_line.h"
-#endif
-#ifdef G2_SIM_TRACES
 #include "trace_planner.h"
 #endif
 

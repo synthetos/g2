@@ -74,7 +74,7 @@ void hardware_init() {
 void sim_periodic();  // host/src/main.cpp
 
 /// First call of every controller pass. The board polls sensors here (TEMPERATURE_OUTPUT_ON and HAS_PRESSURE
-/// are off for gquintic-g, so it does nothing); the harness advances simulated time here.
+/// are off for gquintic-g, so it does nothing); the simulator advances simulated time here.
 stat_t hardware_periodic() {
     sim_periodic();
     return STAT_OK;

@@ -21,7 +21,7 @@ A 10 mm F600 line takes 1.11167269 seconds at factor 1 and 2.07896481 seconds at
 M49 leaves the latter duration and approximately 300 mm/min cruise unchanged despite `m48=0`.
 M49 followed by M48 also leaves it unchanged. Traverse at factor 0.5 similarly cruises at 500
 instead of 1000 mm/min regardless of the master flag (1.30194269 seconds for the same 10 mm).
-These observations agree on both engines. Floating-point endpoint-speed tails remain visible;
+Floating-point endpoint-speed tails remain visible;
 “300” here describes the cruise, not a new numerical tolerance.
 
 ## Findings exposed
@@ -60,10 +60,6 @@ It reaches the cap rather than the requested 1600. This observation does not rep
 independent velocity-cap check planned for the checker. Its right-angle junctions still expose
 finding 41 until #533 is applied.
 
-The added programs and all existing programs must also compare against the other engine's original
-recordings with its matching identity selected. An identity mismatch is not removed by editing
-captures or weakening comparison.
-
 ## Coverage added by these ten programs
 
 The combined 68-program measurement covers 4858 / 5976 compiled `.cpp` lines and 2055 / 2960 conditional edges, versus 4858 lines and 2055 edges in the 58-program baseline. Counts use the same unique-line/CFG-edge identities as the baseline report.
@@ -86,8 +82,6 @@ The commented-out M50/M50.1 control implementations have no executable lines to 
 ## Validation result
 
 All 68 programs finish and match their main references; the original 58 reference files are unchanged.
-The other engine, with the upstream simulator identity selected at construction, matches all 68 main
-streams and all 68 metadata streams directly. Its default identity still runs the pinned original corpus.
 The limit table has 964 reviewed entries and no added, removed or changed observation after review:
 953 finding-41 A entries, three finding-48 A entries, five intentional-stop C entries and three
 finding-42 B entries. D and I report no violations. The ten new programs contribute 13 finding-41

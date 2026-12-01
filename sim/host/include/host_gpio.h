@@ -36,7 +36,7 @@
  *   on the board, so homing and probing see input changes exactly as the firmware would;
  * - HostDigitalOutput: the level is stored, and every change is written to the I/O timeline (spindle,
  *   coolant, outputs synchronized with motion);
- * - HostAnalogInput: an enabled input that reads 0 (no heaters or sensors in the harness).
+ * - HostAnalogInput: an enabled input that reads 0 (no heaters or sensors in the simulator).
  */
 #ifndef HOST_GPIO_H_ONCE
 #define HOST_GPIO_H_ONCE

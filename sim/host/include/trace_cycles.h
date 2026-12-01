@@ -6,7 +6,7 @@
  * with the active machine's state.
  *
  * Entries: the cycle starts (G28.2, G28.4, G38.x from the parser), cm_abort_homing / cm_abort_probing (from
- * feedhold), the per-pass callbacks when a cycle is running (idle passes are not recorded), and two the harness
+ * feedhold), the per-pass callbacks when a cycle is running (idle passes are not recorded), and two the simulator
  * records itself:
  *   "din_internal" [value, edge, input]   an input changed (the pin interrupt's dispatch to the internal
  *                                         handlers, where homing and probing listen); returns 1 if handled

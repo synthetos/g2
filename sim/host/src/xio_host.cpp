@@ -51,6 +51,8 @@
 #include "xio.h"
 
 #include <cstdlib>
+#include <cerrno>
+#include <cctype>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -91,30 +93,58 @@ char *deliver(const std::string &text, devflags_t &flags, uint16_t &size) {
 bool xio_host_load(const char *path) {
     FILE *f = fopen(path, "r");
     if (!f) { return false; }
-    char buf[512];
+    char buf[514];  // 511 payload bytes, optional CRLF, and the terminator
+    unsigned line_number = 0;
+    auto fail = [&](const char *message) {
+        fprintf(stderr, "%s:%u: %s\n", path, line_number, message);
+        fclose(f);
+        return false;
+    };
+    auto time_value = [](const char *text, uint32_t &value, const char *&end) {
+        if (!std::isdigit(static_cast<unsigned char>(*text))) { return false; }
+        char *tail = nullptr;
+        errno = 0;
+        const unsigned long parsed = strtoul(text, &tail, 10);
+        if (errno == ERANGE || parsed > UINT32_MAX) { return false; }
+        value = static_cast<uint32_t>(parsed);
+        end = tail;
+        return true;
+    };
     while (fgets(buf, sizeof(buf), f)) {
+        ++line_number;
         std::string l(buf);
+        if (l.empty()) { return fail("NUL byte in input"); }
+        if (l.back() != '\n' && !feof(f)) { return fail("line too long (maximum 511 bytes)"); }
         while (!l.empty() && (l.back() == '\n' || l.back() == '\r')) { l.pop_back(); }
-        if (l.rfind(";@resume", 0) == 0) {
-            lines.push_back(l);  // kept as a marker for flushes; skipped when read
+        if (l.size() > 511) { return fail("line too long (maximum 511 bytes)"); }
+        if (l == ";@resume") {
+            lines.push_back(l);
         } else if (l.rfind(";@end ", 0) == 0) {
             extern uint32_t sim_end_ms;  // main.cpp
-            sim_end_ms = (uint32_t)strtoul(l.c_str() + 6, nullptr, 10);
+            uint32_t ms;
+            const char *end;
+            if (!time_value(l.c_str() + 6, ms, end)) { return fail("invalid end time"); }
+            while (*end == ' ' || *end == '\t') { ++end; }
+            if (*end) { return fail("unexpected text after end time"); }
+            sim_end_ms = ms;
         } else if (l.rfind(";@switch ", 0) == 0) {
-            if (!switches_add(l.c_str() + 9)) {
-                fprintf(stderr, "bad switch rule: %s\n", l.c_str());
-                fclose(f);
-                return false;
-            }
+            if (!switches_add(l.c_str() + 9)) { return fail("invalid switch rule"); }
         } else if (l.rfind(";@", 0) == 0) {
-            char *end = nullptr;
-            uint32_t ms = (uint32_t)strtoul(l.c_str() + 2, &end, 10);
-            while (*end == ' ') { end++; }
+            uint32_t ms;
+            const char *end;
+            if (!time_value(l.c_str() + 2, ms, end)) {
+                return fail("unknown directive or invalid event time");
+            }
+            if (*end != ' ' && *end != '\t') { return fail("event time must be followed by text"); }
+            while (*end == ' ' || *end == '\t') { ++end; }
+            if (!*end) { return fail("missing timed event text"); }
+            if (!timed.empty() && ms < timed.back().ms) { return fail("event times out of order"); }
             timed.push_back({ms, end});
         } else if (!l.empty()) {
             lines.push_back(l);
         }
     }
+    if (ferror(f)) { return fail("input read failed"); }
     fclose(f);
     return true;
 }

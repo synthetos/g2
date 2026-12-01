@@ -150,7 +150,7 @@ def regenerate(programs, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ["run", "check", "regen", "survey"]:
+    for name in ["run", "check", "regen"]:
         command = sub.add_parser(name)
         command.add_argument("--jobs", type=int, default=4)
         command.add_argument("--binary", type=Path, default=BINARY)

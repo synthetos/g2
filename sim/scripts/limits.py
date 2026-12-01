@@ -42,8 +42,18 @@ def compare_known(observed, known):
     for identity in sorted(actual.keys() & expected.keys()):
         # Evidence must not silently drift while the identity remains present. This comparison is
         # only serialization-level tolerance, independent of the physical threshold in limits_core.
-        fields = ("step", "bound") if identity[1] != "B" else ("forward", "reverse")
-        if any(not math.isclose(actual[identity][f], expected[identity][f], rel_tol=1e-6, abs_tol=1e-6) for f in fields):
+        def same(a, b):
+            if isinstance(a, dict) and isinstance(b, dict):
+                return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+            if isinstance(a, list) and isinstance(b, list):
+                return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+            if isinstance(a, (int, float)) and not isinstance(a, bool) and isinstance(b, (int, float)) and not isinstance(b, bool):
+                return math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-6)
+            return type(a) is type(b) and a == b
+        # These are human explanations in the known table, not recorded evidence.
+        annotations = {"finding", "kind", "cause", "cross_check", "junction_corrected", "related"}
+        expected_evidence = {k: v for k, v in expected[identity].items() if k not in annotations}
+        if not same(actual[identity], expected_evidence):
             differences.append(("CHANGED", dict(actual=actual[identity], expected=expected[identity])))
     return differences
 

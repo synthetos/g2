@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Tests for the g2core simulator's own code (run: python3 -m unittest discover scripts; needs the built harness).
+"""Tests for the g2core simulator's own code (run: python3 -m unittest discover scripts; needs the built simulator).
 
 - recordings.py helpers (summaries, compressed recordings);
 - check_hardware_constants.py parsing;
-- the harness binary's output format and input model, end to end on tiny programs.
+- the simulator binary's output format and input model, end to end on tiny programs.
 """
 import gzip
 import json
@@ -23,13 +23,13 @@ TRACE_BINARY = Path(os.environ["G2CORE_SIM_TRACES"]) if "G2CORE_SIM_TRACES" in o
 
 
 def run_program(text: str) -> list[dict]:
-    """Run a G-code program through the harness; return the output records."""
+    """Run a G-code program through the simulator; return the output records."""
     with tempfile.TemporaryDirectory() as d:
         prog, out = Path(d) / "p.gcode", Path(d) / "out.jsonl"
         prog.write_text(text)
         rc = subprocess.run([str(recordings.BINARY), str(prog), "--setup", str(SETUP), "--out", str(out),
                              "--max-seconds", "120"], stderr=subprocess.DEVNULL).returncode
-        assert rc == 0, f"harness exit {rc}"
+        assert rc == 0, f"simulator exit {rc}"
         return [json.loads(line) for line in out.read_text().splitlines()]
 
 
@@ -79,7 +79,7 @@ class HardwareConstants(unittest.TestCase):
         self.assertEqual(hwc.main(), 0)
 
 
-@unittest.skipUnless(recordings.BINARY.exists(), "build the harness first (make)")
+@unittest.skipUnless(recordings.BINARY.exists(), "build the simulator first (make)")
 class HarnessEndToEnd(unittest.TestCase):
     def test_normal_binary_rejects_optional_trace_flags(self):
         result = subprocess.run([str(recordings.BINARY), str(SETUP), "--trace-planner", "unused.jsonl"],
@@ -137,7 +137,7 @@ def run_traced(text: str, option: str = "--trace-parser") -> list[dict]:
         prog.write_text(text)
         rc = subprocess.run([str(TRACE_BINARY), str(prog), "--setup", str(SETUP), "--out", str(out),
                              option, str(trace), "--max-seconds", "120"], stderr=subprocess.DEVNULL).returncode
-        assert rc == 0, f"harness exit {rc}"
+        assert rc == 0, f"simulator exit {rc}"
         return [json.loads(line) for line in trace.read_text().splitlines()]
 
 
@@ -243,7 +243,7 @@ class PlannerTrace(unittest.TestCase):
         segs = [r["a"] for r in recs if r.get("f") == "st_prep_line"]
         gsegs = [r for r in golden if r["t"] == "seg"]
         self.assertEqual(len(segs), len(gsegs))
-        self.assertEqual(segs[0][2], gsegs[0]["st"])  # same steps as the golden's first segment
+        self.assertEqual(segs[0][2], gsegs[0]["st"])  # same steps as the reference's first segment
 
     def test_polling_is_run_length_encoded(self):
         recs = run_traced("G1 X5 F600\n", "--trace-planner")

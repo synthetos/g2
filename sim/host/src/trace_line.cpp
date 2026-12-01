@@ -11,10 +11,6 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <map>
-#include <unistd.h>
-
-void sim_periodic();  // main.cpp: a known function to locate the symbol table at run time
 
 namespace trace {
 
