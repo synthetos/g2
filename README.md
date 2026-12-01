@@ -24,6 +24,10 @@ Some features:
 * XON/XOFF and RTS/CTS protocol over USB serial
 * RESTful interface using JSON
 
+# Host simulator
+
+Run the firmware regression and motion-limit checks without a board: see [g2core-sim](sim/README.md).
+
 # Mailing List
 
 For both user and developer discussions of g2core, we recently created a mailing list:

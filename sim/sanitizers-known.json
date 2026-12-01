@@ -1,0 +1,561 @@
+{
+  "baseline_reports": [
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_a_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_a_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_arc_inside_end",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_arc_outside_end",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_b_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_b_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_c_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_c_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_equal",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_inside",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_max_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_min_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_unhomed",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_x_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_x_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_y_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_y_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_z_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_z_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_combos",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_flush",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_jobkill",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_resume",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_zlift",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/parser_edge",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "tinyg2/test_007_Mcodes",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/feedhold_combos",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/feedhold_flush",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/feedhold_jobkill",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/feedhold_resume",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/feedhold_zlift",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/parser_edge",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "feature/spindle_coolant_sync",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/gcode_debug_tests",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/gcode_line_X_800mm",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/gcode_mickey_test",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/gcode_nfinity_001",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/gcode_reilly_111115",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/test_001_smoke",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/test_005_dwell",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/test_007_Mcodes",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "program": "tinyg2/test_051_braid",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/feedhold_combos",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/feedhold_flush",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/feedhold_jobkill",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/feedhold_resume",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/feedhold_zlift",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/parser_edge",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "feature/spindle_coolant_sync",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "tinyg2/test_001_smoke",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "tinyg2/test_005_dwell",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "program": "tinyg2/test_007_Mcodes",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_arc",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_disable",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_jump",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/override_long_line",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/text_mode",
+      "sanitizer": "undefined"
+    }
+  ],
+  "compiler": {
+    "major": 14,
+    "name": "g++",
+    "version": "14.2.0"
+  },
+  "programs": [
+    "feature/arc_edge",
+    "feature/arcs_planes",
+    "feature/commands",
+    "feature/diagnostics",
+    "feature/dwells",
+    "feature/feedhold_combos",
+    "feature/feedhold_flush",
+    "feature/feedhold_jobkill",
+    "feature/feedhold_resume",
+    "feature/feedhold_zlift",
+    "feature/halt_clear",
+    "feature/homing",
+    "feature/input_alarm",
+    "feature/input_panic",
+    "feature/input_reset",
+    "feature/input_shutdown",
+    "feature/input_stop",
+    "feature/inverse_time",
+    "feature/jobkill_moving",
+    "feature/jogging",
+    "feature/json_protocol",
+    "feature/limit_switch",
+    "feature/motor_power",
+    "feature/offsets",
+    "feature/override_arc",
+    "feature/override_axis_cap",
+    "feature/override_before",
+    "feature/override_controls",
+    "feature/override_disable",
+    "feature/override_feed_jump",
+    "feature/override_jump",
+    "feature/override_long_line",
+    "feature/override_short_row",
+    "feature/override_traverse",
+    "feature/panic",
+    "feature/parser_edge",
+    "feature/probing",
+    "feature/reset",
+    "feature/short_segments",
+    "feature/smoke",
+    "feature/soft_a_max",
+    "feature/soft_a_min",
+    "feature/soft_arc_inside_end",
+    "feature/soft_arc_outside_end",
+    "feature/soft_b_max",
+    "feature/soft_b_min",
+    "feature/soft_c_max",
+    "feature/soft_c_min",
+    "feature/soft_disabled",
+    "feature/soft_equal",
+    "feature/soft_inside",
+    "feature/soft_max_disabled",
+    "feature/soft_min_disabled",
+    "feature/soft_unhomed",
+    "feature/soft_x_max",
+    "feature/soft_x_min",
+    "feature/soft_y_max",
+    "feature/soft_y_min",
+    "feature/soft_z_max",
+    "feature/soft_z_min",
+    "feature/spindle_coolant_sync",
+    "feature/text_mode",
+    "feature/tram",
+    "tinyg2/gcode_bigcircle_smallcircle",
+    "tinyg2/gcode_debug_tests",
+    "tinyg2/gcode_drift_pattern",
+    "tinyg2/gcode_infinity_002",
+    "tinyg2/gcode_line_X_800mm",
+    "tinyg2/gcode_mickey_test",
+    "tinyg2/gcode_nfinity_001",
+    "tinyg2/gcode_reilly_111115",
+    "tinyg2/gcode_tests__circle_test10",
+    "tinyg2/gcode_tests__g0_test1",
+    "tinyg2/gcode_tests__radius_arc_test1",
+    "tinyg2/gcode_tests__square_test1",
+    "tinyg2/gcode_xyzcurve",
+    "tinyg2/test_001_smoke",
+    "tinyg2/test_004_arcs__test_arcs",
+    "tinyg2/test_005_dwell",
+    "tinyg2/test_007_Mcodes",
+    "tinyg2/test_008_json",
+    "tinyg2/test_010_rotary",
+    "tinyg2/test_011_small_moves",
+    "tinyg2/test_012_slow_moves",
+    "tinyg2/test_013_coordinate_offsets",
+    "tinyg2/test_014_microsteps",
+    "tinyg2/test_051_braid",
+    "tinyg2/test_099"
+  ],
+  "sites": [
+    {
+      "file": "g2core/planner.cpp",
+      "finding": 15,
+      "kind": "stack-buffer-overflow",
+      "line": 374,
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "finding": 15,
+      "kind": "stack-buffer-overflow",
+      "line": 375,
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "finding": 15,
+      "kind": "invalid-value",
+      "line": 375,
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/stepper.cpp",
+      "finding": 40,
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "finding": 30,
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "sanitizer": "undefined"
+    }
+  ],
+  "sites_reported_by_other_compilers": [
+    {
+      "file": "g2core/config.cpp",
+      "finding": 45,
+      "kind": "strcpy-param-overlap",
+      "line": 530,
+      "reported_by": "g++ 16.2 (AddressSanitizer strcpy overlap check); not reported by g++ 13 or 14",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/config.cpp",
+      "finding": 44,
+      "kind": "strcpy-param-overlap",
+      "line": 605,
+      "reported_by": "g++ 16.2 (AddressSanitizer strcpy overlap check); not reported by g++ 13 or 14",
+      "sanitizer": "address"
+    }
+  ],
+  "version": 2
+}

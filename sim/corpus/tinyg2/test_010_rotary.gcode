@@ -1,0 +1,30 @@
+(source: TinyG2 tests/test_010_rotary.h, array test_rotary)
+(MSG**** Rotary Axis Motion Test [v1] ****)
+g00g17g21g40g49g80g90
+g0x0y0z0a0b0c0
+g55
+g0x0y0
+f36000
+g0a360
+b360
+c360
+a0
+b0
+c0
+g1a1440
+b1440
+c1440
+a0
+b0
+c0
+g1a1440b720c360
+x0y0z0a0b0c0
+g1x60a1440b720c360
+x0y0z0a0b0c0
+g1x60y50a1440b720c360
+x0y0z0a0b0c0
+g1x60y50x25a1440b720c360
+x0y0z0a0b0c0
+g54
+g0x0y0
+m30
