@@ -2,6 +2,7 @@
 # g2core-sim: host build of the motion code. See docs/simulator.md.
 BUILD ?= build
 TRACES ?= 0
+COVERAGE ?= 0
 OPT ?= -O2
 SANITIZE ?=
 # Upstream motion sources compile unmodified; host/include shadows the hardware headers they reach.
@@ -25,14 +26,17 @@ HOST += trace_line trace_parser trace_cm trace_planner trace_wraps trace_cycles
 WRAP += $(TRACE_WRAP) _Z18is_a_toolhead_busyv
 endif
 LDFLAGS  := -m32 $(WRAP:%=-Wl,--wrap=%)
-ifneq ($(strip $(SANITIZE) $(filter -O0,$(OPT))),)
+ifneq ($(strip $(SANITIZE) $(filter -O0,$(OPT)) $(filter 1,$(COVERAGE))),)
 HOST += sanitizer_bases
 endif
 HOST_OBJS:= $(HOST:%=$(BUILD)/host_%.o)
 
 all: $(BUILD)/g2core-sim
 
-# A separate object directory prevents trace flags from contaminating the normal gate.
+# Separate object directories keep optional build flags out of the normal gate.
+coverage:
+	$(MAKE) BUILD=build-coverage COVERAGE=1 all
+
 unoptimized:
 	$(MAKE) BUILD=build-unoptimized OPT=-O0 all
 
@@ -69,8 +73,13 @@ CXXFLAGS += -O1 -fsanitize=$(SANITIZE) -fno-sanitize=vptr -fsanitize-recover=add
 LDFLAGS += -fsanitize=$(SANITIZE)
 endif
 
+ifeq ($(COVERAGE),1)
+CXXFLAGS += -O0 --coverage
+LDFLAGS += --coverage
+endif
+
 -include $(OBJS:.o=.d) $(HOST_OBJS:.o=.d)
 
 clean:
 	rm -rf $(BUILD)/*
-.PHONY: all clean traces unoptimized print-motion-objects print-wrappers
+.PHONY: all clean traces unoptimized print-motion-objects print-wrappers coverage

@@ -131,6 +131,19 @@ not a claim of bit-for-bit agreement with every firmware compiler and board math
 document describes the hardware stand-ins and known deviations. The simulator does not modify the motion
 sources to run them on the host.
 
+## Optional corpus coverage
+
+```sh
+make -C sim -j4 coverage
+python3 sim/scripts/coverage.py --no-build --jobs 4
+```
+
+Open `sim/build-coverage/results/html/index.html` for per-file source coverage. This separate `-O0`
+build uses gcov and Python's standard library; it does not change the PR gate. Counters are isolated
+per program, and a repeat needs a fresh `--output` directory. The [measurement and exclusions](docs/coverage-summary.md),
+[ranked behavior gaps](docs/coverage-gaps.md), [parser inventory](docs/coverage-parser.md) and
+[legacy candidates](docs/coverage-legacy.md) explain what the 58 programs do and do not test.
+
 ## Source notices
 
 Simulator code follows the repository's GPLv2 license; see [the project license](../LICENSE) and

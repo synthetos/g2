@@ -551,5 +551,5 @@ applies only to planner command arrays and does not bypass either JSON path.
 ## Not covered yet
 
 - Board comparison of the step hash (see "Matching the firmware's arithmetic").
-- Programs that exercise the remaining TinyG2 tests (49 more converted, not in the corpus; `test_009` is replaced
+- Programs that exercise the remaining TinyG2 tests (45 more converted, not in the corpus; see [measured coverage and cost](coverage-legacy.md); `test_009` is replaced
   by the shorter `feature/inverse_time`, because its F0.01 inverse-time moves take hours of machine time).

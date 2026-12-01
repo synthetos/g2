@@ -3,3 +3,4 @@ build/
 build-sanitize*/
 build-traces/
 build-unoptimized/
+build-coverage/
