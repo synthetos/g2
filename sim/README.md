@@ -112,8 +112,8 @@ G2CORE_SIM_TRACES="$PWD/sim/build-traces/g2core-sim" python3 -m unittest discove
 The trace executable accepts `--trace-parser`, `--trace-cm`, `--trace-planner` and `--trace-cycles`.
 It uses its own `build-traces/` objects. The normal executable rejects these flags with a build instruction.
 Trace emitters mirror internal structures and may need updating when a member is renamed or removed;
-a trace build failure never blocks a PR. For example, the junction correction removes
-`cfgAxis_t.high_junction_accel`, so its optional canonical-machine trace must drop that field.
+a trace build failure never blocks a PR. For example, the junction correction removed
+`cfgAxis_t.high_junction_accel`, and the optional canonical-machine trace dropped that field with it.
 `gen_traces.py` reads the optional build's object files when regenerating wrappers.
 
 The required recording/metadata observer still has deliberate, smaller dependencies:

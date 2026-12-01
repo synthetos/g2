@@ -2168,22 +2168,20 @@ static const float _junction_accel_multiplier = sqrt(3.0) / 10.0;
 
 // Important note: Actual jerk is stored jerk * JERK_MULTIPLIER, and
 // Time Quanta is junction_integration_time / 1000.
+//
+// The cache must NOT include jerk. _calculate_junction_vmax() multiplies by the
+// jerk of the active motion profile (jerk_max or jerk_high), which can change
+// per move. From merge 5b11fb9c until this fix the cache also held jerk_max,
+// so corner speeds scaled with jerk squared.
 void _cm_recalc_junction_accel(const uint8_t axis) {
     float T = cm->junction_integration_time / 1000.0;
     float T2 = T * T;
-    cm->a[axis].max_junction_accel = _junction_accel_multiplier * T2 * (cm->a[axis].jerk_max * JERK_MULTIPLIER);
-    cm->a[axis].high_junction_accel = _junction_accel_multiplier * T2 * (cm->a[axis].jerk_high * JERK_MULTIPLIER);
+    cm->a[axis].max_junction_accel = _junction_accel_multiplier * T2 * JERK_MULTIPLIER;
 }
 
-void cm_set_axis_max_jerk(const uint8_t axis, const float jerk) {
-    cm->a[axis].jerk_max = jerk;
-    _cm_recalc_junction_accel(axis);  // Must recalculate the max_junction_accel now that the jerk has changed.
-}
+void cm_set_axis_max_jerk(const uint8_t axis, const float jerk) { cm->a[axis].jerk_max = jerk; }
 
-void cm_set_axis_high_jerk(const uint8_t axis, const float jerk) {
-    cm->a[axis].jerk_high = jerk;
-    _cm_recalc_junction_accel(axis);  // Must recalculate the max_junction_accel now that the jerk has changed.
-}
+void cm_set_axis_high_jerk(const uint8_t axis, const float jerk) { cm->a[axis].jerk_high = jerk; }
 
 /**** Axis Velocity and Jerk Settings
  *
