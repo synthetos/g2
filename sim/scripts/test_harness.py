@@ -17,6 +17,7 @@ import unittest
 from pathlib import Path
 
 import check_hardware_constants as hwc
+import toolpath  # noqa: F401  (must precede the tools imports)
 import recordings
 
 SETUP = recordings.SETUP

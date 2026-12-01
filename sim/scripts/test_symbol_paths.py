@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import toolpath  # noqa: F401  (must precede the tools imports)
 import recordings
 
 

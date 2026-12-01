@@ -2,3 +2,6 @@
 	path = Motate
 	url = https://github.com/synthetos/Motate.git
 	fetchRecurseSubmodules = yes
+[submodule "sim/tools"]
+	path = sim/tools
+	url = https://github.com/synthetos/g2emu.git

@@ -25,21 +25,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # sim/tools holds the test tools; the firmware's Motate submodule is not needed for the PC build
+          submodules: false
+      - name: Fetch the test tools
+        run: git submodule update --init --depth 1 sim/tools
       - name: Install host compiler
         run: sudo apt-get update && sudo apt-get install -y g++-14 g++-14-multilib
       - name: Build g2core-sim
-        run: python3 sim/scripts/ci.py build --jobs 4
+        run: python3 sim/tools/check/ci.py build --jobs 4
       - name: Test the simulator and checkers
-        run: python3 sim/scripts/ci.py tests
+        run: python3 sim/tools/check/ci.py tests
       - name: Run every corpus program
         id: run
-        run: python3 sim/scripts/ci.py run --jobs 4
+        run: python3 sim/tools/check/ci.py run --jobs 4
       - name: Compare main recordings
         if: always() && steps.run.outcome == 'success'
-        run: python3 sim/scripts/ci.py compare
+        run: python3 sim/tools/check/ci.py compare
       - name: Check motion limits and known failures
         if: always() && steps.run.outcome == 'success'
-        run: python3 sim/scripts/ci.py limits
+        run: python3 sim/tools/check/ci.py limits
       - name: Retain captures and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -57,6 +61,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # sim/tools holds the test tools; the firmware's Motate submodule is not needed for the PC build
+          submodules: false
+      - name: Fetch the test tools
+        run: git submodule update --init --depth 1 sim/tools
       - name: Install host compiler
         run: sudo apt-get update && sudo apt-get install -y g++-14 g++-14-multilib
       - name: Build with address and undefined-behavior sanitizers
@@ -66,12 +74,12 @@ jobs:
           ASAN_OPTIONS: halt_on_error=0
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=0
         run: >-
-          python3 sim/scripts/recordings.py run --no-build --jobs 4
+          python3 sim/tools/check/recordings.py run --no-build --jobs 4
           --binary sim/build-sanitize/g2core-sim --output sim/build/sanitizers
       - name: Compare distinct sanitizer reports
         if: always()
         run: >-
-          python3 sim/scripts/sanitizers.py --recordings sim/build/sanitizers
+          python3 sim/tools/check/sanitizers.py --recordings sim/build/sanitizers
           --known sim/sanitizers-known.json --report sim/build/sanitizers-report.json
           --compiler-version "$($CXX -dumpfullversion)"
       - name: Retain sanitizer diagnostics

@@ -8,11 +8,12 @@ firmware's motion code and records every segment, step timeline, output change a
 programs cover ordinary motion and controller edge cases.
 
 You need Python 3, GNU make and a C++ compiler with 32-bit support (`g++-multilib` on Ubuntu). CI uses `g++-14`;
-recordings made with GCC 16 are reproduced byte for byte by GCC 13 and 14. Set `CXX` to choose a compiler. From the
+recordings made with GCC 16 are reproduced byte for byte by GCC 13 and 14. Set `CXX` to choose a compiler. The test tools are a submodule
+(`sim/tools`, the g2emu repository): fetch them once with `git submodule update --init sim/tools`. Then, from the
 repository root, run the same checks as CI with four workers:
 
 ```sh
-python3 sim/scripts/ci.py --jobs 4
+python3 sim/tools/check/ci.py --jobs 4
 ```
 
 The recipe builds `sim/build/g2core-sim`, runs the Python tests, then applies three independent checks:
@@ -30,7 +31,7 @@ The recipe builds `sim/build/g2core-sim`, runs the Python tests, then applies th
 Start with the named program and first differing record or limit measurement. Reproduce just that program:
 
 ```sh
-python3 sim/scripts/recordings.py run sim/corpus/feature/smoke.gcode --jobs 1
+python3 sim/tools/check/recordings.py run sim/corpus/feature/smoke.gcode --jobs 1
 ```
 
 For a custom program, use the executable directly:
@@ -56,7 +57,7 @@ Run the failing check on the old code, apply the fix, then run the whole recipe.
 segments, ticks, final counts and limits changed. To update main references intentionally:
 
 ```sh
-python3 sim/scripts/recordings.py regen --jobs 4
+python3 sim/tools/check/recordings.py regen --jobs 4
 ```
 
 This reruns the corpus and rewrites only changed main references, with deterministic gzip headers. It
@@ -78,7 +79,7 @@ concrete overrides still perform all work, and reaching a fallback is a hard fai
 The instrumented build enables recovery and CI sets `ASAN_OPTIONS=halt_on_error=0` and
 `UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=0`. This lets later diagnostics appear, but reports after
 undefined behavior are leads to investigate, not proof of independent defects. Fatal signals can still stop
-a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
+a process. `tools/check/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
 compares the known kind/file/line sites in `sanitizers-known.json`, and flags new or removed sites.
 Which reports a sanitizer runtime can make depends on the compiler, so the known set names the compiler it was
 reviewed with (the one CI pins, `g++-14`). With `--compiler-version` from another major version, or no compiler identified, the differences

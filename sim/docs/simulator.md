@@ -100,7 +100,7 @@ Version 1 field contract (all JSON numbers are finite; floats use nine significa
 Run the shared, standard-library-only checker from `sim/`:
 
 ```sh
-python3 scripts/limits.py --corpus corpus --work-dir results/limits \
+python3 tools/check/limits.py --corpus corpus --work-dir results/limits \
   --sim './build/g2core-sim {program} --setup corpus/_setup.gcode --out {out} --meta {meta}' \
   --known limits-known.json --report results/limits/report.json --survey
 ```
@@ -164,7 +164,7 @@ checks the segment guard, retaining only each block's summed direction and recor
 These are model-noise counts, not additional physical violations or expected-failure entries.
 
 The remaining velocity allowance is 0.01 axis units/min for endpoint rounding (finding 40 includes -0.0012).
-It does not hide direction reconstruction error. `scripts/limits_blocks.py` derives a per-axis uncertainty:
+It does not hide direction reconstruction error. `tools/check/limits_blocks.py` derives a per-axis uncertainty:
 half an f32 ulp at each absolute step endpoint, plus half an ulp for each subtraction, converted to axis units.
 For measured displacement length L and error-vector norm R, true length is at least L-R; the normalized-axis
 error is at most `(E_i + abs(unit_i)*R)/(L-R)`, capped at 2. Multiply each side's directional error by its speed
