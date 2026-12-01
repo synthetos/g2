@@ -1,6 +1,8 @@
 name: g2core-sim
 
 on:
+  push:
+    branches: [edge-preview]
   pull_request:
   workflow_dispatch:
 
@@ -17,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - name: Install host compiler
@@ -37,7 +39,7 @@ jobs:
         run: python3 sim/scripts/ci.py limits
       - name: Retain captures and reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: g2core-sim-regression
           path: sim/build/ci/
@@ -49,7 +51,7 @@ jobs:
     # Existing firmware defects need triage; sanitizer findings stay visible without gating a PR yet.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - name: Install host compiler
@@ -71,7 +73,7 @@ jobs:
           --compiler-version "$($CXX -dumpfullversion)"
       - name: Retain sanitizer diagnostics
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: g2core-sim-sanitizers
           path: |
