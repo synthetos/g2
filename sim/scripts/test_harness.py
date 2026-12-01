@@ -58,7 +58,7 @@ class RecordingHelpers(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "x.jsonl"
             p.write_text("\n".join(json.dumps(r) for r in [
-                {"t": "header"}, {"t": "seg", "k": 1}, {"t": "seg", "k": 2},
+                {"t": "header", "harness": 1, "board": "gquintic-g", "dda_hz": 400000}, {"t": "seg", "k": 1}, {"t": "seg", "k": 2},
                 {"t": "tx", "k": 3, "s": '{"r":{},"f":[1,0,5]}'},
                 {"t": "tx", "k": 4, "s": '{"r":{},"f":[1,100,5]}'},
                 {"t": "end", "k": 800000, "steps": [1, 2], "pos": [0, 0], "hash": []}]) + "\n")
