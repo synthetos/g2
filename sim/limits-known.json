@@ -167,57 +167,6 @@
     {
       "axis": "X",
       "bound": 97.42785792574936,
-      "check": "A",
-      "direction_excess": 0.0,
-      "finding": 48,
-      "kind": "stale MIXED_DECELERATION hint: speed step at block entry",
-      "phase": "junction",
-      "planner_step": 299.99997,
-      "program": "feature/override_disable",
-      "related": [
-        42
-      ],
-      "step": 299.99997,
-      "tick": 2583561,
-      "uncertainty": 0.0005709232442033629
-    },
-    {
-      "axis": "X",
-      "bound": 97.42785792574936,
-      "check": "A",
-      "direction_excess": 0.0,
-      "finding": 48,
-      "kind": "stale MIXED_DECELERATION hint: speed step at block entry",
-      "phase": "junction",
-      "planner_step": 299.99997,
-      "program": "feature/override_feed_jump",
-      "related": [
-        42
-      ],
-      "step": 299.99997,
-      "tick": 1785162,
-      "uncertainty": 0.00036494647643614216
-    },
-    {
-      "axis": "X",
-      "bound": 97.42785792574936,
-      "check": "A",
-      "direction_excess": 0.0,
-      "finding": 48,
-      "kind": "stale MIXED_DECELERATION hint: speed step at block entry",
-      "phase": "junction",
-      "planner_step": 299.99997,
-      "program": "feature/override_jump",
-      "related": [
-        42
-      ],
-      "step": 299.99997,
-      "tick": 2583561,
-      "uncertainty": 0.0005709232442033629
-    },
-    {
-      "axis": "X",
-      "bound": 97.42785792574936,
       "cause": "explicit panic command",
       "check": "C",
       "finding": null,

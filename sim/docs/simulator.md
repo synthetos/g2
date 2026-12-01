@@ -579,15 +579,14 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
     checking that assumption. Two collinear moves, `G1 X20 F300` then `G1 X30 F600`, produce a
     300-to-600 mm/min step. No override or interruption is required. `feature/override_feed_jump`
     is the reduced reproducer; `override_jump` covers a timed factor change. Related to finding 42,
-    but a different shortcut and consequence. Upstream: synthetos/g2#535.
+    but a different shortcut and consequence. Upstream: synthetos/g2#535. Fixed: the shortcut is taken only when the entry velocity equals the cruise velocity.
 
 The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
-cases and a guard experiment. No fix for 46–48 is included in this source baseline.
-With jerk applied once at junctions (finding 41 fixed), the perfect-deceleration shortcut guarded against a
-changed entry speed (finding 42 fixed) and step segments prepared from speed magnitudes, the 88-program known
-set has 10 entries: five check-A entries (three finding 48, one finding 40 end-of-block residual, one finding 43)
-and five intentional abrupt stops. The three forward/reverse time asymmetries are gone. Before the junction fix
-the set had 964 entries, of which 952 were finding-41 junction steps.
+cases and a guard experiment. Finding 48 is fixed; 46 and 47 are not.
+With jerk applied once at junctions (finding 41 fixed), both planner shortcuts guarded against a changed entry
+speed (findings 42 and 48 fixed) and step segments prepared from speed magnitudes, the 88-program known set has
+7 entries: two small end-of-block residuals in `feature/arc_edge` (findings 40 and 43) and five intentional
+abrupt stops. Before the junction fix the set had 964 entries.
 
 ## Sanitizer coverage
 
