@@ -1,16 +1,46 @@
+// SPDX-License-Identifier: MIT AND SunPro
 /*
- * libm_musl.cpp - the transcendental float functions g2core's motion code calls (cbrtf, hypotf, atan2f, sincosf), taken
- * from musl/FreeBSD instead of the host's libm.
+ * libm_musl.cpp - float math adapted from the Rust libm crate, version 0.2.16,
+ * itself derived from musl and FreeBSD. See ../../docs/math-provenance.md for
+ * per-function origins and differences from musl v1.2.5. The crate as a whole
+ * is offered under MIT; the Sun-derived functions also retain Sun's notice.
  *
- * Why: the host's libm is a platform detail (glibc's i386 cbrtf differs from the correctly rounded result in the
- * last bit on 0.6% of inputs; the firmware's newlib differs again). Using the musl/FreeBSD algorithms makes the
- * recordings independent of the build host. Transcribed from libm 0.2.16 (src/math/cbrtf.rs, hypotf.rs, atan2f.rs,
- * atanf.rs). Exactly rounded functions (sqrtf, round, ceil) are left to the host.
+ * Copyright (c) 2018 Jorge Aparicio
+ * Copyright © 2005-2020 Rich Felker, et al.
+ * 
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * "Software"), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ * 
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ * 
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  *
- * Original code: Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved. Developed at SunPro, a Sun
- * Microsystems, Inc. business. Permission to use, copy, modify, and distribute this software is freely granted,
- * provided that this notice is preserved. cbrtf: conversion to float by Ian Lance Taylor, Cygnus Support;
- * debugged and optimized by Bruce D. Evans.
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this software is freely
+ * granted, provided that this notice is preserved.
+ *
+ * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
+ * cbrtf, sincosf and their kernels/reduction: optimized by Bruce D. Evans;
+ * cbrtf, k_cosf and rem_pio2f also credit his debugging.
+ * hypotf is musl MIT code, without a Sun notice in its source.
+ *
+ * These algorithms stabilize recorded values for the supported host build.
+ * Large sincosf arguments still use host libm; floating-point exception flags
+ * and non-default rounding modes are not emulated. No board equivalence is
+ * implied. sqrtf, round and ceil remain host functions.
  */
 #include <cmath>
 #include <cstdint>
@@ -28,6 +58,7 @@ float from_bits(uint32_t u) {
     return f;
 }
 
+// libm src/math/atanf.rs; musl src/math/atanf.c; FreeBSD s_atanf.c (SunPro).
 float musl_atanf(float x) {
     static const float atan_hi[4] = {4.6364760399e-01f, 7.8539812565e-01f, 9.8279368877e-01f, 1.5707962513e+00f};
     static const float atan_lo[4] = {5.0121582440e-09f, 3.7748947079e-08f, 3.4473217170e-08f, 7.5497894159e-08f};
@@ -73,6 +104,7 @@ float musl_atanf(float x) {
 }
 }  // namespace
 
+// libm src/math/cbrtf.rs; musl src/math/cbrtf.c; FreeBSD s_cbrtf.c (SunPro).
 extern "C" float __wrap_cbrtf(float x) {
     const uint32_t B1 = 709958130, B2 = 642849266;
     uint32_t ui = bits(x);
@@ -96,6 +128,7 @@ extern "C" float __wrap_cbrtf(float x) {
     return (float)t;
 }
 
+// libm src/math/hypotf.rs; musl src/math/hypotf.c (MIT).
 extern "C" float __wrap_hypotf(float x, float y) {
     uint32_t uxi = bits(x) & 0x7fffffff, uyi = bits(y) & 0x7fffffff;
     if (uxi < uyi) {
@@ -120,6 +153,7 @@ extern "C" float __wrap_hypotf(float x, float y) {
     return z * std::sqrt((float)((double)x * (double)x + (double)y * (double)y));
 }
 
+// libm src/math/atan2f.rs; musl src/math/atan2f.c; FreeBSD e_atan2f.c (SunPro).
 extern "C" float __wrap_atan2f(float y, float x) {
     const float PI = 3.1415927410e+00f, PI_LO = -8.7422776573e-08f;
     if (std::isnan(x) || std::isnan(y)) { return x + y; }
