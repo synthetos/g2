@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_cm.h - the canonical-machine trace (--trace-cm FILE): every call into canonical_machine.cpp from another
  * module, every call it makes out, and how its state changes.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Compiler selection and a content-stable build signature (also used by make)."""
 import json
 import os

@@ -26,6 +26,9 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 /*
  * board_gpio.cpp - host board pins (g2core simulator), mirroring board/gquintic/board_gpio.cpp (revision D) with
  * the simulated pins of host_gpio.h. Constructor arguments are the board file's.

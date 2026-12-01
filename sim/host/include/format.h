@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 #ifndef SIM_FORMAT_H
 #define SIM_FORMAT_H
 #include <string>

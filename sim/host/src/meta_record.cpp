@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /* Settings in force at each observable simulator event, without changing the main recording.
  * Compare numeric snapshots before serializing: normal DDA/controller polling writes nothing.
  * before_record is the zero-based ordinal of the next main record, so several config replies

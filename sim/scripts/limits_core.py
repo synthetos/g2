@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Recording-only motion invariants; no planner implementation is used to predict motion.
 
 Directions use raw, fractional st divided by configured motor steps/unit, normalized over

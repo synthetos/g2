@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # g2core-sim
 
 Run g2core on a Linux PC with simulated hardware and time. No board is required. The simulator uses the

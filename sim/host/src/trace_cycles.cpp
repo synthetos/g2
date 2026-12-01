@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_cycles.cpp - the cycles trace (see trace_cycles.h).
  */

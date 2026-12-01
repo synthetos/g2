@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Derive corpus and optional trace counts instead of silently retaining stale prose."""
 from pathlib import Path
 import re

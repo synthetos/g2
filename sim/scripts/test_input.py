@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Invalid simulator directives must fail before motion begins."""
 from pathlib import Path
 import subprocess

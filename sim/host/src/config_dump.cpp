@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * config_dump.cpp - --dump-config FILE: g2core's configuration table (cfgArray) as built, one JSON line per row.
  *

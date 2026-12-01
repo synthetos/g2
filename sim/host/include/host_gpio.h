@@ -26,6 +26,9 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 
 /*
  * host_gpio.h - the g2core simulator's pins: concrete gpio.h interfaces with a simulated level instead of a pin.

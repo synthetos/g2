@@ -26,6 +26,9 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 
 /*
  * xio_host.cpp - host stand-in for xio.cpp (g2core simulator): the "serial port" between g2core and a host.

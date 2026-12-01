@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_parser.h - the parser trace (--trace-parser FILE): what gcode_parser.cpp asks of the rest of g2core.
  *

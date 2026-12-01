@@ -27,6 +27,9 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 /*
  * board_stepper.h - host stand-in (g2core simulator) for board/gquintic/board_stepper.h. The board declares its
  * Trinamic driver objects here; on the host, motor_1..motor_5 are recording HostMotors (host_motor.h).

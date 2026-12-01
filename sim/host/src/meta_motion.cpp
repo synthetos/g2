@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /* Read-only segment lifecycle observation. Prep timestamps are NOT execution timestamps.
  * Observe after each simulated interrupt and external load request; the private runtime
  * counter is made link-visible with objcopy, as the simulator already does for command callbacks.

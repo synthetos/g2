@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Audit motion objects against the target libm, before linker wrapping hides imports.
 
 Set G2CORE_SIM to another build's executable to audit that build (including -O0).

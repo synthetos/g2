@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Simulator source notices
 
 Adapted source retains its original copyright, GPLv2 terms and any component

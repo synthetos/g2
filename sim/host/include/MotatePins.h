@@ -27,6 +27,9 @@
 	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
 	OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 
 /*
  * MotatePins.h - host stand-in (g2core simulator). The pin option constants gpio.h names; there are no pins.

@@ -42,6 +42,9 @@
  * and non-default rounding modes are not emulated. No board equivalence is
  * implied. sqrtf, round and ceil remain host functions.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 #include <cmath>
 #include <cstdint>
 #include <cstring>

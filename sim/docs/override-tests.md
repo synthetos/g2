@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Overrides during motion
 
 Ten focused programs extend the corpus: a factor before a job; factor changes during a long line,

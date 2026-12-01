@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Forward-planning hint audit
 
 The override corpus exposed a speed step that also needs no override: after `G1 X20 F300`,

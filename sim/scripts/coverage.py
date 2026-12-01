@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Optional gcov measurement; isolated per-program counters, merged line/branch data and HTML."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor

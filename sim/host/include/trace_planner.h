@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * trace_planner.h - the planner trace (--trace-planner FILE): every call into the planner/exec unit (planner.cpp,
  * plan_line.cpp, plan_zoid.cpp, plan_exec.cpp, and cycle_feedhold.cpp, which writes planner and runtime state

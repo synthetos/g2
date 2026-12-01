@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Symbol export must work when the executable path contains shell punctuation."""
 from pathlib import Path
 import shutil

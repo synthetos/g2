@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Check that the host stand-ins carry the same board constants as the real gquintic-g files.
 
 host/include/hardware.h and board_gpio.h copy values from board/gquintic/hardware.h and board_gpio.h (revision D,

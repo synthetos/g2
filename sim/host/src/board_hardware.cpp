@@ -26,6 +26,9 @@
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
  * OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
+// New adaptation work:
+// Copyright (c) 2026 Riley Porter
+
 /*
  * board_hardware.cpp - host board (g2core simulator), derived from board/gquintic/0_hardware.cpp for gquintic-g
  * (no laser, no pressure sensor). The spindle is g2core's real ESCSpindle on the board's default outputs;

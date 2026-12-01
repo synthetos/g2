@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # g2core-sim: recording format and implementation
 
 The simulator builds the unmodified g2core motion sources as a Linux program and runs G-code with

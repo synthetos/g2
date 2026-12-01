@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
 """Settings sidecar integration: runtime state, ordered changes, and unchanged main output."""
 import json
 import os

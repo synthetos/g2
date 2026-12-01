@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
+// Copyright (c) 2026 Riley Porter
 /*
  * switches.cpp - simulated switches: digital inputs driven by the machine's position (see switches.h).
  */

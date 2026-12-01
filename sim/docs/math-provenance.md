@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Float math sources
 
 `host/src/libm_musl.cpp` was adapted from the public Rust libm crate, version

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (c) 2026 Riley Porter -->
+
 # Largest uncovered function regions
 
 Up to three functions with the most missed executable lines per compiled `.cpp` file. A partially covered function can be called many times while its failure branch is never taken. “Missed/total” is unique executable lines inside that function. Header templates and their missed lines are available in the HTML report.
