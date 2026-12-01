@@ -1,7 +1,7 @@
 # g2core-sim
 
 Run g2core on a Linux PC with simulated hardware and time. No board is required. The simulator uses the
-firmware's motion code and records every segment, step timeline, output change and reply. Its 68 G-code
+firmware's motion code and records every segment, step timeline, output change and reply. Its 88 G-code
 programs cover ordinary motion and controller edge cases.
 
 You need Python 3, GNU make and a C++ compiler with 32-bit support (`g++-multilib` on Ubuntu). From the
@@ -151,3 +151,6 @@ Simulator code follows the repository's GPLv2 license; see [the project license]
 [GPLv2 text](../g2core/LICENSE-gpl-2.0.txt). Adapted g2core/Motate portions retain their original copyright
 and component exceptions in the relevant files. `host/src/libm_musl.cpp` retains the original
 Sun/FreeBSD permission notice. Imported corpus files identify their TinyG2 source in their first comment.
+
+The [soft-limit cases](docs/soft-limit-tests.md) cover every axis boundary, disabled limits and arcs,
+including the current soft-limit failures and their coverage measurements.

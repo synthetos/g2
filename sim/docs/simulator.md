@@ -163,7 +163,7 @@ error is at most `(E_i + abs(unit_i)*R)/(L-R)`, capped at 2. Multiply each side'
 and add. An unresolved direction has error 2. The report counts axis junctions within their uncertainty and
 speed allowance of the bound. Synthetic tests round absolute step positions before subtracting them.
 
-`limits-known.json` names all 68 programs and lists individual violations, with tick, axis, measured step,
+`limits-known.json` names all 88 programs and lists individual violations, with tick, axis, measured step,
 bound, uncertainty, kind and finding number (or an explicit intentional-stop cause). The gate prints **ADDED**,
 **REMOVED** or **CHANGED** records and exits nonzero on any mismatch, including a missing previously passing
 program. `--survey` prints every program before returning that same verdict; `--report` writes measurements
@@ -550,7 +550,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
 cases and a scratch-only guard experiment. No fix for 46–48 is included in the tester branch.
-The 68-program known set contains 956 check-A entries (953 finding 41, three finding 48),
+The 88-program known set contains 956 check-A entries (953 finding 41, three finding 48),
 five intentional abrupt stops and three finding-42 symmetry failures: 964 total.
 
 ## Sanitizer coverage
@@ -571,3 +571,8 @@ applies only to planner command arrays and does not bypass either JSON path.
 - Board comparison of the step hash (see "Matching the firmware's arithmetic").
 - Programs that exercise the remaining TinyG2 tests (45 more converted, not in the corpus; see [measured coverage and cost](coverage-legacy.md); `test_009` is replaced
   by the shorter `feature/inverse_time`, because its F0.01 inverse-time moves take hours of machine time).
+
+### Soft-limit cases
+
+See [soft-limit regression cases](soft-limit-tests.md) for the 20 additional programs, two soft-limit
+defect candidates, and newly exercised sanitizer finding 30. The motion-limit violation set is unchanged.

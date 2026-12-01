@@ -279,6 +279,146 @@
       "line": 328,
       "program": "feature/override_long_line",
       "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_a_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_a_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_arc_inside_end",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_arc_outside_end",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_b_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_b_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_c_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_c_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_equal",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_inside",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_max_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_min_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_unhomed",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_x_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_x_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_y_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_y_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_z_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_z_min",
+      "sanitizer": "undefined"
     }
   ],
   "programs": [
@@ -322,6 +462,26 @@
     "feature/reset",
     "feature/short_segments",
     "feature/smoke",
+    "feature/soft_a_max",
+    "feature/soft_a_min",
+    "feature/soft_arc_inside_end",
+    "feature/soft_arc_outside_end",
+    "feature/soft_b_max",
+    "feature/soft_b_min",
+    "feature/soft_c_max",
+    "feature/soft_c_min",
+    "feature/soft_disabled",
+    "feature/soft_equal",
+    "feature/soft_inside",
+    "feature/soft_max_disabled",
+    "feature/soft_min_disabled",
+    "feature/soft_unhomed",
+    "feature/soft_x_max",
+    "feature/soft_x_min",
+    "feature/soft_y_max",
+    "feature/soft_y_min",
+    "feature/soft_z_max",
+    "feature/soft_z_min",
     "feature/spindle_coolant_sync",
     "feature/text_mode",
     "feature/tram",
@@ -392,6 +552,13 @@
       "finding": 40,
       "kind": "signed-integer-overflow",
       "line": 328,
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "finding": 30,
+      "kind": "index-out-of-bounds",
+      "line": 2071,
       "sanitizer": "undefined"
     }
   ],
