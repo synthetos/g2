@@ -4,7 +4,8 @@ Run g2core on a Linux PC with simulated hardware and time. No board is required.
 firmware's motion code and records every segment, step timeline, output change and reply. Its 88 G-code
 programs cover ordinary motion and controller edge cases.
 
-You need Python 3, GNU make and a C++ compiler with 32-bit support (`g++-multilib` on Ubuntu). From the
+You need Python 3, GNU make and a C++ compiler with 32-bit support (`g++-multilib` on Ubuntu). CI uses `g++-14`;
+recordings made with GCC 16 are reproduced byte for byte by GCC 13 and 14. Set `CXX` to choose a compiler. From the
 repository root, run the same checks as CI with four workers:
 
 ```sh
@@ -76,6 +77,10 @@ The instrumented build enables recovery and CI sets `ASAN_OPTIONS=halt_on_error=
 undefined behavior are leads to investigate, not proof of independent defects. Fatal signals can still stop
 a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
 compares the known kind/file/line sites in `sanitizers-known.json`, and flags new or removed sites.
+Which reports a sanitizer runtime can make depends on the compiler, so the known set names the compiler it was
+reviewed with (the one CI pins, `g++-14`). With `--compiler-version` from another major version the differences
+are printed and not judged. Two overlapping `strcpy` calls in `config.cpp` (lines 530 and 605) are reported only
+by newer compilers; they are kept under `sites_reported_by_other_compilers`.
 The known set maps each site to a finding number. Its `baseline_reports` snapshot is evidence for
 nongating per-program deltas, which are always included in the JSON artifact. Unlike exact motion-limit
 entries, undefined-behavior manifestations depend on stack layout: removing trace wrappers changed which

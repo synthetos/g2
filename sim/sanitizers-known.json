@@ -1,25 +1,151 @@
 {
   "baseline_reports": [
     {
-      "file": "g2core/config.cpp",
-      "kind": "strcpy-param-overlap",
-      "line": 530,
-      "program": "feature/json_protocol",
-      "sanitizer": "address"
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_a_max",
+      "sanitizer": "undefined"
     },
     {
-      "file": "g2core/config.cpp",
-      "kind": "strcpy-param-overlap",
-      "line": 530,
-      "program": "feature/text_mode",
-      "sanitizer": "address"
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_a_min",
+      "sanitizer": "undefined"
     },
     {
-      "file": "g2core/config.cpp",
-      "kind": "strcpy-param-overlap",
-      "line": 605,
-      "program": "tinyg2/test_008_json",
-      "sanitizer": "address"
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_arc_inside_end",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_arc_outside_end",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_b_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_b_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_c_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_c_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_equal",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_inside",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_max_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_min_disabled",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_unhomed",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_x_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_x_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_y_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_y_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_z_max",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/canonical_machine.cpp",
+      "kind": "index-out-of-bounds",
+      "line": 2071,
+      "program": "feature/soft_z_min",
+      "sanitizer": "undefined"
+    },
+    {
+      "file": "g2core/planner.cpp",
+      "kind": "invalid-value",
+      "line": 375,
+      "program": "feature/feedhold_combos",
+      "sanitizer": "undefined"
     },
     {
       "file": "g2core/planner.cpp",
@@ -249,13 +375,6 @@
       "file": "g2core/stepper.cpp",
       "kind": "signed-integer-overflow",
       "line": 328,
-      "program": "feature/text_mode",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/stepper.cpp",
-      "kind": "signed-integer-overflow",
-      "line": 328,
       "program": "feature/override_arc",
       "sanitizer": "undefined"
     },
@@ -281,149 +400,17 @@
       "sanitizer": "undefined"
     },
     {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_a_max",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_a_min",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_arc_inside_end",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_arc_outside_end",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_b_max",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_b_min",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_c_max",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_c_min",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_disabled",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_equal",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_inside",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_max_disabled",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_min_disabled",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_unhomed",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_x_max",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_x_min",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_y_max",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_y_min",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_z_max",
-      "sanitizer": "undefined"
-    },
-    {
-      "file": "g2core/canonical_machine.cpp",
-      "kind": "index-out-of-bounds",
-      "line": 2071,
-      "program": "feature/soft_z_min",
+      "file": "g2core/stepper.cpp",
+      "kind": "signed-integer-overflow",
+      "line": 328,
+      "program": "feature/text_mode",
       "sanitizer": "undefined"
     }
   ],
   "compiler": {
-    "major": 16,
-    "name": "g++"
+    "major": 14,
+    "name": "g++",
+    "version": "14.2.0"
   },
   "programs": [
     "feature/arc_edge",
@@ -531,20 +518,6 @@
       "sanitizer": "address"
     },
     {
-      "file": "g2core/config.cpp",
-      "finding": 45,
-      "kind": "strcpy-param-overlap",
-      "line": 530,
-      "sanitizer": "address"
-    },
-    {
-      "file": "g2core/config.cpp",
-      "finding": 44,
-      "kind": "strcpy-param-overlap",
-      "line": 605,
-      "sanitizer": "address"
-    },
-    {
       "file": "g2core/planner.cpp",
       "finding": 15,
       "kind": "invalid-value",
@@ -564,6 +537,24 @@
       "kind": "index-out-of-bounds",
       "line": 2071,
       "sanitizer": "undefined"
+    }
+  ],
+  "sites_reported_by_other_compilers": [
+    {
+      "file": "g2core/config.cpp",
+      "finding": 45,
+      "kind": "strcpy-param-overlap",
+      "line": 530,
+      "reported_by": "g++ 16.2 (AddressSanitizer strcpy overlap check); not reported by g++ 13 or 14",
+      "sanitizer": "address"
+    },
+    {
+      "file": "g2core/config.cpp",
+      "finding": 44,
+      "kind": "strcpy-param-overlap",
+      "line": 605,
+      "reported_by": "g++ 16.2 (AddressSanitizer strcpy overlap check); not reported by g++ 13 or 14",
+      "sanitizer": "address"
     }
   ],
   "version": 2
