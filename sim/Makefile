@@ -2,11 +2,12 @@
 # g2core-sim: host build of the motion code. See docs/simulator.md.
 BUILD ?= build
 TRACES ?= 0
+OPT ?= -O2
 SANITIZE ?=
 # Upstream motion sources compile unmodified; host/include shadows the hardware headers they reach.
 G2       := ../g2core
 CXX      := g++
-CXXFLAGS := -std=gnu++17 -fno-rtti -fno-exceptions -m32 -msse2 -mfpmath=sse -ffp-contract=off -fno-fast-math -O2 -g \
+CXXFLAGS := -std=gnu++17 -fno-rtti -fno-exceptions -m32 -msse2 -mfpmath=sse -ffp-contract=off -fno-fast-math $(OPT) -g \
             -Wall -Wno-unknown-pragmas -MMD -MP   # -MMD -MP: rebuild when any included header changes
 CPPFLAGS := -Ihost/include -I$(G2) -I$(G2)/device/esc_spindle -DSETTINGS_FILE=settings_default.h -DG2_HOST_SIM=1
 MOTION   := canonical_machine gcode_parser planner plan_line plan_zoid plan_exec plan_arc kinematics \
@@ -15,7 +16,7 @@ MOTION   := canonical_machine gcode_parser planner plan_line plan_zoid plan_exec
 OBJS     := $(MOTION:%=$(BUILD)/%.o)
 HOST     := board_stubs board_gpio board_hardware temperature_stub globals recorder meta_record meta_motion xio_host upstream_fixes main format spin_waits libm_musl switches config_dump
 # The executor -> stepper calls are recorded by redirecting them (host/src/recorder.cpp).
-WRAP     := cbrtf hypotf atan2f sincosf _Z20st_request_load_movev _Z15mp_json_commandPc _Z18mp_planner_is_fullPK9mpPlanner _Z12st_prep_lineffPKfS0_f _Z12st_prep_linePKfS0_S0_S0_f _Z13st_prep_dwellf _Z15st_prep_commandPv \
+WRAP     := cbrtf hypotf atan2f sincosf sinf cosf _Z20st_request_load_movev _Z15mp_json_commandPc _Z18mp_planner_is_fullPK9mpPlanner _Z12st_prep_lineffPKfS0_f _Z12st_prep_linePKfS0_S0_S0_f _Z13st_prep_dwellf _Z15st_prep_commandPv \
             _Z25st_prep_out_of_band_dwellf _Z16mp_queue_commandPFvPfPbES_S0_
 ifeq ($(TRACES),1)
 CPPFLAGS += -DG2_SIM_TRACES=1
@@ -24,7 +25,7 @@ HOST += trace_line trace_parser trace_cm trace_planner trace_wraps trace_cycles
 WRAP += $(TRACE_WRAP) _Z18is_a_toolhead_busyv
 endif
 LDFLAGS  := -m32 $(WRAP:%=-Wl,--wrap=%)
-ifneq ($(strip $(SANITIZE)),)
+ifneq ($(strip $(SANITIZE) $(filter -O0,$(OPT))),)
 HOST += sanitizer_bases
 endif
 HOST_OBJS:= $(HOST:%=$(BUILD)/host_%.o)
@@ -32,6 +33,15 @@ HOST_OBJS:= $(HOST:%=$(BUILD)/host_%.o)
 all: $(BUILD)/g2core-sim
 
 # A separate object directory prevents trace flags from contaminating the normal gate.
+unoptimized:
+	$(MAKE) BUILD=build-unoptimized OPT=-O0 all
+
+print-motion-objects:
+	@echo $(OBJS)
+
+print-wrappers:
+	@echo $(WRAP)
+
 traces:
 	$(MAKE) BUILD=build-traces TRACES=1 all
 
@@ -63,4 +73,4 @@ endif
 
 clean:
 	rm -rf $(BUILD)/*
-.PHONY: all clean traces
+.PHONY: all clean traces unoptimized print-motion-objects print-wrappers

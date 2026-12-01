@@ -21,29 +21,6 @@ The recipe builds `sim/build/g2core-sim`, runs the Python tests, then applies th
    diagnostics must match the reviewed `sim/limits-known.json`. A newly failing check, a changed known
    failure or a stale entry all fail. Known firmware defects remain visible rather than making every PR red.
 
-Captures, per-stage timings and the limits report are in `sim/build/ci/`. The GitHub Actions workflow uploads
-those files on failure too. Its separate address/undefined-behavior sanitizer job is initially nonblocking:
-existing firmware defects need triage, and sanitizer failures remain visible in its diagnostics. The vptr
-check is disabled because the firmware uses `-fno-rtti`; AddressSanitizer and the remaining UBSan checks
-stay enabled. Instrumented constructors also retain upstream base-class vtables whose methods are
-only declared. The sanitizer build supplies aborting definitions in `host/src/sanitizer_bases.cpp`;
-concrete overrides still perform all work, and reaching a fallback is a hard failure.
-The instrumented build enables recovery and CI sets `ASAN_OPTIONS=halt_on_error=0` and
-`UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=0`. This lets later diagnostics appear, but reports after
-undefined behavior are leads to investigate, not proof of independent defects. Fatal signals can still stop
-a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
-compares the known kind/file/line sites in `sanitizers-known.json`, and flags new or removed sites.
-The known set maps each site to a finding number. Its `baseline_reports` snapshot is evidence for
-nongating per-program deltas, which are always included in the JSON artifact. Unlike exact motion-limit
-entries, undefined-behavior manifestations depend on stack layout: removing trace wrappers changed which
-programs reported invalid boolean loads at the same known site. A repeat of the seven affected programs
-with the same binary reproduced the list, but that does not make it stable across builds.
-Keep both raw logs and the JSON summary;
-review each new report before updating the known set. The entire job remains nonblocking.
-
-On the initial local four-worker run, the corpus took 14.7 seconds, comparison 0.6 seconds and limits
-75.2 seconds (an already built binary). Hosted-runner timings may differ; no job split is needed at this scale.
-
 ## Investigating a red check
 
 Start with the named program and first differing record or limit measurement. Reproduce just that program:
@@ -84,6 +61,31 @@ and update its program manifest when adding a test. The limits report records ob
 it is not approval to bless every observation. Existing entries identify the source finding or explicit
 stop cause. Commit the fix, reproducer and reviewed references together, then rerun the complete recipe.
 Do not commit generated captures, metadata or seam traces.
+
+## Sanitizer diagnostics and runtime
+
+Captures, per-stage timings and the limits report are in `sim/build/ci/`. The GitHub Actions workflow uploads
+those files on failure too. Its separate address/undefined-behavior sanitizer job is initially nonblocking:
+existing firmware defects need triage, and sanitizer failures remain visible in its diagnostics. The vptr
+check is disabled because the firmware uses `-fno-rtti`; AddressSanitizer and the remaining UBSan checks
+stay enabled. Instrumented constructors also retain upstream base-class vtables whose methods are
+only declared. The sanitizer build supplies aborting definitions in `host/src/sanitizer_bases.cpp`;
+concrete overrides still perform all work, and reaching a fallback is a hard failure.
+The instrumented build enables recovery and CI sets `ASAN_OPTIONS=halt_on_error=0` and
+`UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=0`. This lets later diagnostics appear, but reports after
+undefined behavior are leads to investigate, not proof of independent defects. Fatal signals can still stop
+a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
+compares the known kind/file/line sites in `sanitizers-known.json`, and flags new or removed sites.
+The known set maps each site to a finding number. Its `baseline_reports` snapshot is evidence for
+nongating per-program deltas, which are always included in the JSON artifact. Unlike exact motion-limit
+entries, undefined-behavior manifestations depend on stack layout: removing trace wrappers changed which
+programs reported invalid boolean loads at the same known site. A repeat of the seven affected programs
+with the same binary reproduced the list, but that does not make it stable across builds.
+Keep both raw logs and the JSON summary;
+review each new report before updating the known set. The entire job remains nonblocking.
+
+On the initial local four-worker run, the corpus took 14.7 seconds, comparison 0.6 seconds and limits
+75.2 seconds (an already built binary). Hosted-runner timings may differ; no job split is needed at this scale.
 
 ## Optional internal traces and source coupling
 

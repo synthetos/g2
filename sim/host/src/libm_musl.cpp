@@ -213,3 +213,15 @@ extern "C" void __wrap_sincosf(float x, float *sp, float *cp) {
     *sp = s;
     *cp = c;
 }
+
+// Compilers need not combine the two calls into sincosf (notably at -O0 and on ARM).
+extern "C" float __wrap_sinf(float x) {
+    float s, c;
+    __wrap_sincosf(x, &s, &c);
+    return s;
+}
+extern "C" float __wrap_cosf(float x) {
+    float s, c;
+    __wrap_sincosf(x, &s, &c);
+    return c;
+}

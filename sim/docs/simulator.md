@@ -375,12 +375,17 @@ Each one avoids a crash or hang that a test program shouldn't depend on. All are
 2. **SysTick event list** (finding 3): `registerEvent` clears `next` when the list is empty. Without this, the
    harness hangs on TinyG2's own `test_007_Mcodes`.
 3. **Transcendental float functions come from musl/FreeBSD** (`host/src/libm_musl.cpp`: `cbrtf`, `hypotf`,
-   `atan2f`, `sincosf`, linked with `--wrap`), not the host's libm. (gcc merges `plan_arc.cpp`'s `sin(theta)` and
-   `cos(theta)` into one `sincosf`; glibc's last bit differs from musl's often enough to move arc segments.) The libm is a platform detail: glibc's i386 `cbrtf`
+   `atan2f`, `sincosf`, `sinf`, `cosf`, linked with `--wrap`). Separate sine/cosine calls use the same
+   kernels as the combined call, whether or not the compiler merges them. The libm is a platform detail: glibc's i386 `cbrtf`
    differs from the correctly rounded result in the last bit on 0.6% of inputs (12,069 of 2 million sampled),
    enough to change a block's profile in 5 of the 35 programs; the firmware's newlib differs again. The
-   musl/FreeBSD algorithms make the recordings independent of the build host. Exactly rounded functions
-   (`sqrtf`, `round`, `ceil`) stay with the host. `pow` (jogging only) is not wrapped yet.
+   musl/FreeBSD algorithms control these rounding differences. Correctly rounded `sqrtf` and exact
+   integral rounding (`round`, `roundf`, `floor`) stay with the host. The object-import test rejects
+   any other unwrapped math import, with one named exception: `cycle_jogging.o` uses host double
+   `pow`. Its recording still depends on that library; the Rust engine agreed on the corpus.
+   A deterministic double `pow` remains for the Cortex-M7/math-library task, separately reviewed.
+   The existing sine/cosine kernel also falls back to host `sincosf` for extremely large arguments
+   (magnitude at least approximately 2^28 times pi/2); ordinary arc angles use the fixed kernels.
 4. **A hard reset ends the recording** (`host/src/board_hardware.cpp`): `hw_hard_reset()` (`^X` or a reset input)
    writes the end record and exits normally, as the end of a program does. The firmware would restart instead;
    what it does up to the reset is the program's behaviour (`feature/reset`, `feature/input_reset`).
@@ -517,7 +522,15 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
     with source and destination overlapping by one byte on the nested G-code JSON message path in
     `tinyg2/test_008_json`. AddressSanitizer reports it through `_get_nv_pair` → `json_parser` →
     `gcode_parser` → `gc_run_gc`. A Cortex-M7 `-Os` build emits a corrupted message where the strict host
-    build emits `squares`; the copy is undefined behavior regardless of its apparent result. Not yet filed.
+    build emits `squares`. The PC `-O0` build also reproduces corruption (`s1,0,22`):
+
+    ```sh
+    make -C sim -j4 unoptimized
+    sim/build-unoptimized/g2core-sim sim/corpus/tinyg2/test_008_json.gcode \
+      --setup sim/corpus/_setup.gcode --out sim/build-unoptimized/json-message.jsonl
+    ```
+
+    The copy is undefined behavior regardless of its apparent result. Not yet filed.
 45. **Configuration token stripping copies overlapping memory.** `nv_get_nvObj` (`config.cpp:530`) shifts a
     token left with `strcpy`; the source is one byte into the destination. `feature/json_protocol` and
     `feature/text_mode` expose it through group lookup (`get_grp` → `nv_get_nvObj`). Not yet filed.

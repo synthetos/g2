@@ -2,3 +2,4 @@ __pycache__/
 build/
 build-sanitize*/
 build-traces/
+build-unoptimized/
