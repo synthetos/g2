@@ -78,7 +78,7 @@ undefined behavior are leads to investigate, not proof of independent defects. F
 a process. `scripts/sanitizers.py` deduplicates reports by program, sanitizer, kind, source file and line,
 compares the known kind/file/line sites in `sanitizers-known.json`, and flags new or removed sites.
 Which reports a sanitizer runtime can make depends on the compiler, so the known set names the compiler it was
-reviewed with (the one CI pins, `g++-14`). With `--compiler-version` from another major version the differences
+reviewed with (the one CI pins, `g++-14`). With `--compiler-version` from another major version, or no compiler identified, the differences
 are printed and not judged. Two overlapping `strcpy` calls in `config.cpp` (lines 530 and 605) are reported only
 by newer compilers; they are kept under `sites_reported_by_other_compilers`.
 The known set maps each site to a finding number. Its `baseline_reports` snapshot is evidence for

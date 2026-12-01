@@ -11,6 +11,7 @@ permissions:
 # sim/sanitizers-known.json is the reviewed report set for this compiler.
 env:
   CXX: g++-14
+  CC: gcc-14
 
 jobs:
   regression:

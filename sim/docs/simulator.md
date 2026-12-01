@@ -576,3 +576,11 @@ applies only to planner command arrays and does not bypass either JSON path.
 
 See [soft-limit regression cases](soft-limit-tests.md) for the 20 additional programs, two soft-limit
 defect candidates, and newly exercised sanitizer finding 30. The motion-limit violation set is unchanged.
+
+### Compiler-dependent overlap diagnostics
+
+Findings 44 and 45 are reported by GCC 16's AddressSanitizer, not by the CI
+compiler (GCC 14.2.0); the downloaded GCC 13 rehearsal artifact also lacks these
+two reports. They remain defects even when an instrumented build does not report
+them. The sanitizer known set records the reviewed CI compiler and actual observed
+sites; differences on other compilers remain visible but are not judged against it.

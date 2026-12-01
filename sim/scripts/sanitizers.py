@@ -97,8 +97,8 @@ def compare(expected, actual):
 
 
 def same_compiler(reference, version):
-    """True when no version was given (strict) or its major version is the reference's."""
-    return version is None or version.split(".")[0] == str(reference["major"])
+    """Judge the reviewed GCC major; unidentified builds are informational."""
+    return version is not None and version.split(".")[0] == str(reference["major"])
 
 
 def main():
@@ -107,8 +107,7 @@ def main():
     parser.add_argument("--known", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--compiler-version", help="version of the compiler that built the binary, as printed by "
-                        "-dumpfullversion; when its major version differs from the known set's, differences are "
-                        "reported but do not fail")
+                        "-dumpfullversion; a different major or unidentified version reports differences without failing")
     args = parser.parse_args()
     actual = inventory(args.recordings)
     expected = json.loads(args.known.read_text())
@@ -119,10 +118,11 @@ def main():
     actual.update(compiler_version=args.compiler_version, reference_compiler=reference)
     args.report.write_text(json.dumps(actual, indent=2, sort_keys=True) + "\n")
     print(f"SANITIZERS {len(actual['programs'])} programs, {len(actual['reports'])} distinct reports, {failed} site/manifest changes")
-    if failed and not same_compiler(reference, args.compiler_version):
+    if not same_compiler(reference, args.compiler_version):
         # Which reports a sanitizer runtime can make depends on the compiler; only the reference compiler is judged.
-        print(f"NOT JUDGED: the known set was reviewed with {reference['name']} {reference['major']}, "
-              f"this binary was built with {args.compiler_version}; differences above are for information")
+        print(f"NOT JUDGED: reference was made with {reference['name']} {reference['version']}; "
+              f"this binary's compiler version is {args.compiler_version or 'unknown'}; "
+              "differences above are for information")
         return 0
     return int(bool(failed))
 

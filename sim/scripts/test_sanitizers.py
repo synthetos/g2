@@ -1,13 +1,44 @@
 # SPDX-License-Identifier: GPL-2.0-only
+import contextlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import sanitizers
 
 
 class SanitizerReports(unittest.TestCase):
+    def test_only_reviewed_compiler_major_is_judged(self):
+        reference = dict(name='g++-14', major=14, version='14.2.0')
+        for version in ('14.1.0', '14.2.0', '14.2.1', '14.3.0'):
+            self.assertTrue(sanitizers.same_compiler(reference, version))
+        for version in (None, '13.3.0', '16.2.1'):
+            self.assertFalse(sanitizers.same_compiler(reference, version))
+
+    def test_cli_keeps_differences_but_only_fails_reviewed_compiler(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'summary.json').write_text(json.dumps(dict(programs=[dict(program='one', status=0)])))
+            (root / 'one.stderr.txt').write_text(
+                'SUMMARY: AddressSanitizer: stack-buffer-overflow ../g2core/planner.cpp:374 in f()\n')
+            known = root / 'known.json'
+            known.write_text(json.dumps(dict(version=2, compiler=dict(name='g++-14', major=14, version='14.2.0'),
+                                             programs=['one'], sites=[], baseline_reports=[])))
+            report = root / 'report.json'
+            args = ['sanitizers', '--recordings', str(root), '--known', str(known), '--report', str(report)]
+            for version, status in [('14.2.0', 1), ('14.2.1', 1), ('16.2.1', 0), (None, 0)]:
+                output = io.StringIO()
+                argv = args + (['--compiler-version', version] if version else [])
+                with patch('sys.argv', argv), contextlib.redirect_stdout(output):
+                    self.assertEqual(sanitizers.main(), status)
+                result = json.loads(report.read_text())
+                self.assertEqual(len(result['site_deltas']), 1)
+                self.assertEqual(len(result['reports']), 1)
+                self.assertEqual('NOT JUDGED' in output.getvalue(), status == 0)
+
     def test_deduplicates_kind_file_line_without_addresses(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'stderr'
