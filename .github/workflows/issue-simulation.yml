@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 env:
   # Publish this tools commit before merging this workflow.
-  SIM_TOOLS_COMMIT: 9e4aca0ab27388e1504d8c39005b0a503c058562
+  SIM_TOOLS_COMMIT: a10da1717d2372a0f5629b670a484a39c8f08fd0
 jobs:
   snapshot:
     if: >-

@@ -167,7 +167,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: synthetos/g2emu
-          ref: 9e4aca0ab27388e1504d8c39005b0a503c058562
+          ref: a10da1717d2372a0f5629b670a484a39c8f08fd0
           path: publisher
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
