@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 env:
   # Publish this tools commit before merging this workflow.
-  SIM_TOOLS_COMMIT: b8a644bf5bfe45b361ba6186bf79b64f1280df18
+  SIM_TOOLS_COMMIT: 9e4aca0ab27388e1504d8c39005b0a503c058562
 jobs:
   snapshot:
     if: >-
@@ -143,7 +143,7 @@ jobs:
     env:
       SIM_REQUEST_SHA256: ${{ needs.snapshot.outputs.request_sha256 }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       issues: write
       id-token: write
@@ -164,6 +164,7 @@ jobs:
           path: results
           merge-multiple: true
       - name: Validate, publish preview, and update this request's issue comment
+        timeout-minutes: 25
         env:
           GH_TOKEN: ${{ github.token }}
           G2VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}

@@ -152,7 +152,7 @@ jobs:
     needs: regression
     if: always() && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     concurrency:
       group: motion-comment-${{ github.repository }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: false
@@ -167,7 +167,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: synthetos/g2emu
-          ref: b8a644bf5bfe45b361ba6186bf79b64f1280df18
+          ref: 9e4aca0ab27388e1504d8c39005b0a503c058562
           path: publisher
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -175,6 +175,7 @@ jobs:
           name: motion-view-inputs
           path: inputs
       - name: Publish packs and summary
+        timeout-minutes: 25
         id: publish
         if: always()
         env:
