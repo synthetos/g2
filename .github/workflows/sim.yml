@@ -52,6 +52,52 @@ jobs:
         run: |
           python3 sim/tools/check/motion_coverage.py --repo . --base "$COVERAGE_BASE" \
             --head "$GITHUB_SHA" --captures sim/build/ci/recordings --out sim/build/ci/coverage.json
+      # Report generation is independent of the gate's exit status. The base binary
+      # has its own checkout/build; every program gets an indexed single-run trace.
+      - name: Build comparison base and write motion summary
+        if: always()
+        continue-on-error: true
+        env:
+          RUN_REPOSITORY: ${{ github.repository }}
+          RUN_COMMIT: ${{ github.sha }}
+        run: |
+          python3 - <<'PYBASE'
+          import json, os, subprocess
+          from pathlib import Path
+          event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          base = (event.get('pull_request') or {}).get('base', {}).get('sha') or event.get('before')
+          if not base or base == '0' * 40:
+              base = subprocess.check_output(['git', 'rev-parse', 'HEAD^'], text=True).strip()
+          if len(base) != 40 or any(c not in '0123456789abcdef' for c in base):
+              raise SystemExit('invalid base commit')
+          subprocess.run(['git', 'worktree', 'add', '--detach', '../motion-base', base], check=True)
+          with open(os.environ['GITHUB_ENV'], 'a') as out:
+              out.write('MOTION_BASE_SHA=' + base + '\n')
+          PYBASE
+          make -C ../motion-base/sim -j4 BUILD=build-view || echo 'Base build failed; missing packs will be reported'
+          python3 sim/tools/check/summary.py \
+            --base-lock ../motion-base/sim/recordings.lock.json --lock sim/recordings.lock.json \
+            --captures sim/build/ci/recordings --report sim/build/ci/limits-report.json \
+            --known sim/limits-known.json --base-known ../motion-base/sim/limits-known.json \
+            --base-binary "$PWD/../motion-base/sim/build-view/g2core-sim" \
+            --base-corpus "$PWD/../motion-base/sim/corpus" \
+            --base-setup "$PWD/../motion-base/sim/corpus/_setup.gcode" \
+            --binary "$PWD/sim/build/g2core-sim" --corpus "$PWD/sim/corpus" \
+            --setup "$PWD/sim/corpus/_setup.gcode" \
+            --base-captures sim/build/view-base --pack-captures sim/build/view-after \
+            --store sim/build/view-objects --out sim/build/run-summary.json --lod --jobs 6 \
+            --source-root "$PWD" --repository "$RUN_REPOSITORY" --commit "$RUN_COMMIT" \
+            --base-commit "$(git -C ../motion-base rev-parse HEAD)" --event "$GITHUB_EVENT_PATH"
+      - name: Retain publisher inputs (same-repository runs only)
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: motion-view-inputs
+          path: |
+            sim/build/run-summary.json
+            sim/build/view-objects/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Retain captures and reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -101,3 +147,88 @@ jobs:
             sim/build/sanitizers/
             sim/build/sanitizers-report.json
           retention-days: 7
+
+  publish-motion:
+    needs: regression
+    if: always() && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: motion-comment-${{ github.repository }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      # No checkout or execution of the tested firmware/artifact in this job.
+      # Reviewed tools: publish this g2emu commit before merging this workflow.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: synthetos/g2emu
+          ref: b8a644bf5bfe45b361ba6186bf79b64f1280df18
+          path: publisher
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: motion-view-inputs
+          path: inputs
+      - name: Publish packs and summary
+        id: publish
+        if: always()
+        env:
+          VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
+          VIEW_AUDIENCE: ${{ vars.G2VIEW_AUDIENCE }}
+        run: |
+          python3 - <<'PYPUBLISH'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, 'publisher/check')
+          from publish import origin, links
+          from comment import body as comment_body, MARKER
+          service = os.environ.get('VIEW_SERVICE', '')
+          if not service:
+              print('publish skipped: G2VIEW_SERVICE is not configured')
+              raise SystemExit(0)
+          service = origin(service)
+          if not Path('inputs/run-summary.json').is_file():
+              print('publish skipped: run summary unavailable; consult regression job')
+              raise SystemExit(0)
+          request_url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL')
+          request_token = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
+          if not request_url or not request_token:
+              print('publish skipped: no identity token capability')
+              raise SystemExit(0)
+          audience = os.environ.get('VIEW_AUDIENCE') or 'g2view'
+          if audience != 'g2view':
+              raise SystemExit('G2VIEW_AUDIENCE must be g2view')
+          # Inherit the Actions request capability; publish.py refreshes identity itself.
+          child_env = dict(os.environ, GITHUB_STEP_SUMMARY='')
+          run_id = os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT']
+          subprocess.run([sys.executable, 'publisher/check/publish.py',
+                          '--summary', 'inputs/run-summary.json', '--store', 'inputs/view-objects',
+                          '--service', service, '--run-id', run_id, '--audience', audience, '--workers', '8'], env=child_env, check=True)
+          summary = json.loads(Path('inputs/run-summary.json').read_text())
+          if os.environ.get('GITHUB_STEP_SUMMARY'):
+              with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as out:
+                  out.write('[Open run](' + links(summary, run_id, service)[0][1] + ')\n\n')
+                  out.write(comment_body(summary, service, run_id).removeprefix(MARKER + '\n'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('published=true\n')
+          PYPUBLISH
+
+      - name: Update motion pull request comment
+        if: always() && github.event_name == 'pull_request' && steps.publish.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          G2VIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
+          VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
+        run: |
+          if test -f inputs/run-summary.json; then
+            python3 publisher/check/comment.py --summary inputs/run-summary.json \
+              --service "$VIEW_SERVICE" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          else
+            echo 'Comment unavailable: regression produced no summary'
+          fi
