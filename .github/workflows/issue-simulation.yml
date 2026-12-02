@@ -1,0 +1,172 @@
+name: Approved issue simulation
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: issue-simulation-${{ github.repository }}-${{ github.event.issue.number }}
+  cancel-in-progress: false
+env:
+  # Publish this tools commit before merging this workflow.
+  SIM_TOOLS_COMMIT: b8a644bf5bfe45b361ba6186bf79b64f1280df18
+jobs:
+  snapshot:
+    if: >-
+      !github.event.issue.pull_request && github.event.sender.type != 'Bot' &&
+      ((github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.body, '### G-code reproducer')) ||
+       (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/simulate')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      requested: ${{ steps.snapshot.outputs.requested }}
+      request_sha256: ${{ steps.snapshot.outputs.request_sha256 }}
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - name: Fetch pinned public tools and request-time firmware setup
+        run: |
+          git init tools
+          git -C tools fetch --depth 1 https://github.com/synthetos/g2emu.git "$SIM_TOOLS_COMMIT"
+          git -C tools checkout --detach FETCH_HEAD
+          python3 - <<'PYSETUP'
+          import os
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          url = 'https://raw.githubusercontent.com/' + os.environ['GITHUB_REPOSITORY'] + '/' + os.environ['GITHUB_SHA'] + '/sim/corpus/_setup.gcode'
+          with urlopen(Request(url, headers={'User-Agent': 'g2emu-simulation/1'}), timeout=30) as response:
+              data = response.read(65537)
+          if len(data) > 65536:
+              raise SystemExit('standard setup exceeds size bound')
+          Path('firmware/sim/corpus').mkdir(parents=True)
+          Path('firmware/sim/corpus/_setup.gcode').write_bytes(data)
+          PYSETUP
+      - name: Freeze requested input without evaluating it
+        id: snapshot
+        run: |
+          python3 tools/check/request_snapshot.py --event "$GITHUB_EVENT_PATH" \
+            --kind "$GITHUB_EVENT_NAME" --out request --setup firmware/sim/corpus/_setup.gcode \
+            --tools-commit "$SIM_TOOLS_COMMIT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: artifact
+        if: steps.snapshot.outputs.requested == 'true'
+        with:
+          name: simulation-request-${{ github.run_id }}-${{ github.run_attempt }}
+          path: request/
+          if-no-files-found: error
+          retention-days: 7
+  announce:
+    needs: snapshot
+    env:
+      SIM_REQUEST_SHA256: ${{ needs.snapshot.outputs.request_sha256 }}
+    if: needs.snapshot.outputs.requested == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Fetch trusted tools
+        run: |
+          git init tools
+          git -C tools fetch --depth 1 https://github.com/synthetos/g2emu.git "$SIM_TOOLS_COMMIT"
+          git -C tools checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.snapshot.outputs.artifact_id }}
+          path: request
+          merge-multiple: true
+      - name: Announce immutable request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/check/simulation_ci.py announce --snapshot request
+  simulate:
+    if: vars.MOTION_SIMULATION_ENABLED == 'true'
+    needs: [snapshot, announce]
+    env:
+      SIM_REQUEST_SHA256: ${{ needs.snapshot.outputs.request_sha256 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {}
+    environment:
+      name: motion-simulation
+      url: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - name: Fetch approved firmware and trusted tools
+        run: |
+          git init tools
+          git -C tools fetch --depth 1 https://github.com/synthetos/g2emu.git "$SIM_TOOLS_COMMIT"
+          git -C tools checkout --detach FETCH_HEAD
+          git init firmware
+          git -C firmware fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -C firmware checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.snapshot.outputs.artifact_id }}
+          path: request
+          merge-multiple: true
+      - name: Verify approved request identity
+        run: python3 tools/check/simulation_ci.py verify --snapshot request
+      - name: Build request-time firmware and isolated runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-14 g++-14-multilib
+          git -C firmware submodule update --init --depth 1 sim/tools
+          make -C firmware/sim -j4 CC=gcc-14 CXX=g++-14
+          docker build -f tools/check/simulation.Dockerfile -t motion-runtime tools
+      - name: Simulate frozen data with no network or credentials
+        run: |
+          mkdir simulation
+          container="motion-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          timeout 450 docker run --name "$container" --rm --network none --read-only \
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 2g --cpus 2 \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            -v "$PWD/request:/request:ro" -v "$PWD/tools:/tools:ro" \
+            -v "$PWD/firmware:/firmware:ro" -v "$PWD/simulation:/output" \
+            motion-runtime python3 /tools/check/simulate.py --snapshot /request \
+              --binary /firmware/sim/build/g2core-sim --setup /firmware/sim/corpus/_setup.gcode \
+              --profile-file /firmware/sim/recordings.lock.json --output /output/result
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: artifact
+        with:
+          name: simulation-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            simulation/result/summary.json
+            simulation/result/objects/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: [snapshot, simulate]
+    env:
+      SIM_REQUEST_SHA256: ${{ needs.snapshot.outputs.request_sha256 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      id-token: write
+    steps:
+      - name: Fetch fresh trusted publication tools
+        run: |
+          git init tools
+          git -C tools fetch --depth 1 https://github.com/synthetos/g2emu.git "$SIM_TOOLS_COMMIT"
+          git -C tools checkout --detach FETCH_HEAD
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.snapshot.outputs.artifact_id }}
+          path: request
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.simulate.outputs.artifact_id }}
+          path: results
+          merge-multiple: true
+      - name: Validate, publish preview, and update this request's issue comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          G2VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
+          G2VIEW_AUDIENCE: ${{ vars.G2VIEW_AUDIENCE }}
+        # Actions identity request variables remain in the job environment; the publisher refreshes tokens.
+        run: python3 tools/check/simulation_ci.py publish --snapshot request --results results --workers 8

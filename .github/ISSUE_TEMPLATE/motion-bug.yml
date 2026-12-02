@@ -1,0 +1,57 @@
+name: Motion bug
+description: Report unexpected motion with pasted G-code for maintainer-approved simulation.
+title: "[Motion] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paste G-code, not attachments. Inputs are public. Maximum 32 KiB, 2,000 lines,
+        and 256 characters per line per program; ASCII text only. Simulation uses
+        the standard setup on the default-branch revision captured when requested.
+        Reported settings and board are context, not automatically applied configuration.
+        Your G-code will be offered to the maintainers for simulation. Once one
+        maintainer approves, it will run on the simulator and the result will be
+        posted on this issue.
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: G-code reproducer
+      description: The smallest program that demonstrates the problem. Do not add Markdown fences yourself.
+      render: gcode
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: Control G-code
+      description: Optional program that behaves correctly. Do not add Markdown fences yourself.
+      render: gcode
+  - type: textarea
+    id: settings
+    attributes:
+      label: Relevant settings
+      description: Settings that affect the result; these are context only.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware build or commit
+    validations:
+      required: true
