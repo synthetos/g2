@@ -1073,9 +1073,14 @@ static stat_t _exec_aline_feedhold(mpBuf_t *bf) {
 
         // Case (1b, 1c) - Block is in a body or about to start a new head. Turn it into a new tail.
         // In the new_head case plan deceleration move (tail) starting at the at the entry velocity
+        // A new block already has its entry velocity: the exit velocity of the block before it.
+        // A block that is under way brakes from the end velocity of the last segment prepared,
+        // not that segment's start velocity (mr->segment_velocity), which is one segment stale.
+        if (mr->block_state != BLOCK_INITIAL_ACTION) {
+            mr->entry_velocity = mr->target_velocity;
+        }
         mr->section = SECTION_TAIL;
         mr->section_state = SECTION_NEW;
-        mr->entry_velocity = mr->segment_velocity;
         mr->r->cruise_velocity = mr->entry_velocity;  // cruise velocity must be set even if there's no body
         mr->r->tail_length = mp_get_target_length(0, mr->r->cruise_velocity, bf);  // braking length
         mr->r->head_length = 0;
