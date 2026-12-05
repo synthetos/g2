@@ -9,13 +9,13 @@
   "programs": [
     {
       "program": "feature/arc_edge",
-      "sha256": "8c1d5b8eb3ec48096ce3e1e9ed81edd582143b960fc86581501a064ec4ba180e",
-      "bytes": 13291904,
+      "sha256": "6a14978c78231914ea2dc997012a4deb19d28cc6e799de3c0dc1d45bc1987564",
+      "bytes": 13291860,
       "records": 88679,
       "segments": 88257,
       "end_tick": 35658000,
       "final_steps": [
-        1857,
+        1856,
         141,
         1,
         0,
@@ -84,8 +84,8 @@
     },
     {
       "program": "feature/feedhold_combos",
-      "sha256": "4855384ef13efe1e38647fb8f05d8da279ffca82df57dc1560a3bd8106a1a01f",
-      "bytes": 1851701,
+      "sha256": "7300c482bb1d111d90ef6939f0f636421e5d53af70ec65bc88c15561a6718275",
+      "bytes": 1851938,
       "records": 15954,
       "segments": 15832,
       "end_tick": 12400000,
