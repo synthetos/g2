@@ -113,21 +113,6 @@
     {
       "axis": "X",
       "bound": 97.42785792574936,
-      "check": "A",
-      "cross_check": "Outgoing v0 860.083191, v1 860.041809; incoming v0 860.083191. FEEDHOLD_SYNC carries segment_velocity into entry_velocity.",
-      "direction_excess": -7.310200737720152e-05,
-      "finding": 43,
-      "kind": "entry speed one segment stale after an alarm clear",
-      "phase": "junction",
-      "planner_step": 97.4508325084131,
-      "program": "feature/arc_edge",
-      "step": 97.45075940640572,
-      "tick": 35183427,
-      "uncertainty": 0.00047157465543751356
-    },
-    {
-      "axis": "X",
-      "bound": 97.42785792574936,
       "cause": "HALT input 3",
       "check": "C",
       "finding": null,
