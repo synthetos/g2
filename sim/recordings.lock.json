@@ -639,11 +639,11 @@
     },
     {
       "program": "feature/soft_arc_inside_end",
-      "sha256": "48f62156db5658399ad791e9002ebe1c8914eef577f85a596220b39d27195039",
-      "bytes": 2671870,
-      "records": 19004,
-      "segments": 18884,
-      "end_tick": 8266400,
+      "sha256": "3fe2e828a3cb10cfebef682cab4ca0b3031a4714dc8820dfb650679a041aca04",
+      "bytes": 3124,
+      "records": 44,
+      "segments": 0,
+      "end_tick": 732400,
       "final_steps": [
         0,
         0,
@@ -654,14 +654,14 @@
     },
     {
       "program": "feature/soft_arc_outside_end",
-      "sha256": "454b831b7e56bbdc9d43758895e98a3a4e470213d11d6a836ce5de7e3117af9c",
-      "bytes": 645871,
-      "records": 4808,
-      "segments": 4744,
-      "end_tick": 2623600,
+      "sha256": "829d67ecaae1722ce7877db5d872b1fa121b046adec83d7bef7d20d5e9d44116",
+      "bytes": 3125,
+      "records": 44,
+      "segments": 0,
+      "end_tick": 732400,
       "final_steps": [
-        3840,
-        1,
+        0,
+        0,
         0,
         0,
         0
