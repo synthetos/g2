@@ -88,8 +88,10 @@ jobs:
             --store sim/build/view-objects --out sim/build/run-summary.json --lod --jobs 6 \
             --source-root "$PWD" --repository "$RUN_REPOSITORY" --commit "$RUN_COMMIT" \
             --base-commit "$(git -C ../motion-base rev-parse HEAD)" --event "$GITHUB_EVENT_PATH"
-      - name: Retain publisher inputs (same-repository runs only)
-        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      # Fork runs retain the same files as untrusted data. Only g2view-contributor reads them,
+      # from the base repository, and only for a pull request a maintainer labeled publish-g2view.
+      - name: Retain publisher inputs
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: motion-view-inputs
