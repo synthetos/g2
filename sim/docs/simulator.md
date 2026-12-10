@@ -190,6 +190,7 @@ the X case is finding 43.
 The X case follows an invalid arc and alarm clear while an earlier arc still executes: the feedhold path
 assigns `mr->entry_velocity = mr->segment_velocity`, which still holds the preceding segment's start speed.
 The original program reproduces this assignment; simplified line-only attempts have not reproduced it.
+That assignment is now corrected (finding 43 fixed), and the X entry has left the known list.
 The largest baseline scalar speed discontinuity is `test_012_slow_moves`: 22 to 1000 mm/min at an X
 reversal, a 1022 mm/min axis step at tick 11459673 now listed under finding 48.
 The stale MIXED_DECELERATION shortcut starts the reverse block at 1000 despite its actual
@@ -549,7 +550,7 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 
 42. The PERFECT_DECELERATION shortcut is taken although the block's entry velocity is no longer the hinted one, so braking is spread over the whole block: a row of collinear segments into a stop takes 1.164 s one way and 1.303 s the other. Upstream: synthetos/g2#532; fix proposed in #534. Fixed: the shortcut is taken only when the entry velocity is the one back-planning assumed; the recordings and the known list were regenerated with it.
 
-43. When a feedhold is synchronised at a block boundary, `_exec_aline_feedhold` (`plan_exec.cpp:1078`) sets `mr->entry_velocity = mr->segment_velocity`, the speed the previous segment started with, not the one it ended with: the next block starts off its planned entry speed (860.083 against 860.042 mm/min between two chords of one arc in `feature/arc_edge`, where a malformed arc raises an alarm while the earlier arc is still running). Found by the sim's corner check on the junction-corrected recordings; a small standalone program did not reproduce it. Upstream: not filed.
+43. When a feedhold is synchronised at a block boundary, `_exec_aline_feedhold` (`plan_exec.cpp`) set `mr->entry_velocity = mr->segment_velocity`, the speed the previous segment started with, not the one it ended with: the next block started off its planned entry speed (860.083 against 860.042 mm/min between two chords of one arc in `feature/arc_edge`, where a malformed arc raises an alarm while the earlier arc is still running). Found by the sim's corner check on the junction-corrected recordings; a small standalone program did not reproduce it. Fixed: a new block keeps the entry speed it was given (the previous block's exit speed), and a block already under way brakes from the end speed of the last segment prepared. Two programs move differently: `feature/arc_edge` (the entry is 860.042 mm/min, and the hold emits one X step pulse fewer) and `feature/feedhold_combos` (a hold that lands on a head-to-body transition no longer steps back from 999.999 to 999.996 mm/min; later segment step fractions and 11 reported positions shift by at most 0.00002 mm, with no change in timing or event order).
 
 44. **Nested JSON messages copy overlapping strings.** `nv_copy_string` (`config.cpp:605`) calls `strcpy`
     with source and destination overlapping by one byte on the nested G-code JSON message path in
@@ -584,9 +585,10 @@ synthetos/Motate #22 (finding 3); finding 6 was already #294. Not reported (by d
 The [override report](override-tests.md) and [hint audit](override-hint-audit.md) document the new
 cases and a guard experiment. Finding 48 is fixed; 46 and 47 are not.
 With jerk applied once at junctions (finding 41 fixed), both planner shortcuts guarded against a changed entry
-speed (findings 42 and 48 fixed) and step segments prepared from speed magnitudes, the 88-program known set has
-7 entries: two small end-of-block residuals in `feature/arc_edge` (findings 40 and 43) and five intentional
-abrupt stops. Before the junction fix the set had 964 entries.
+speed (findings 42 and 48 fixed), step segments prepared from speed magnitudes and the feedhold entry speed
+taken from the right segment (finding 43 fixed), the 88-program known set has 6 entries: one small end-of-block
+residual in `feature/arc_edge` (finding 40) and five intentional abrupt stops. Before the junction fix the set
+had 964 entries.
 
 ## Sanitizer coverage
 
