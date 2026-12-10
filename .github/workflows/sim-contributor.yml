@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) 2026 Riley Porter
+#
+# Publishes a fork pull request's motion view only after a maintainer applies the publish-g2view label,
+# and removes it on label removal, close, a newer push or 14 days after publication.
+# Same-repository pull requests are published by g2core-sim (sim.yml) and are not touched here.
+#
+# Disabled unless the repository variable G2VIEW_CONTRIBUTOR_PREVIEWS is 'true'. Do not enable it before
+# the g2view service implements the contributor area, revocation and expiry routes
+# (sim/docs/contributor-views.md). workflow_run and schedule run only from the default branch.
+#
+# Trust: nothing from a pull request's head is checked out or executed. The decision code comes from the
+# default branch, the publisher from a pinned g2emu commit; the fork's artifact is parsed as data only.
+name: g2view-contributor
+
+on:
+  workflow_run:
+    workflows: [g2core-sim]
+    types: [completed]
+  pull_request_target:
+    types: [labeled, unlabeled, closed, reopened, synchronize]
+  schedule:
+    # Retries interrupted removals and removes expired views; the documented cleanup bound.
+    - cron: '23 */6 * * *'
+
+permissions: {}
+
+env:
+  # Reviewed g2emu publisher tools (the same commit sim.yml pins).
+  TOOLS_COMMIT: a10da1717d2372a0f5629b670a484a39c8f08fd0
+  DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+
+jobs:
+  resolve:
+    if: >-
+      vars.G2VIEW_CONTRIBUTOR_PREVIEWS == 'true' &&
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name != github.repository) ||
+       (github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name != github.repository &&
+        (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) && github.event.label.name == 'publish-g2view' ||
+         !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) &&
+         contains(github.event.pull_request.labels.*.name, 'publish-g2view'))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.resolve.outputs.pr }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/${{ env.DEFAULT_BRANCH }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: sim/scripts/contributor_view.py
+          sparse-checkout-cone-mode: false
+      - name: Find the pull request from API state
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I trusted/sim/scripts/contributor_view.py resolve --event "$GITHUB_EVENT_PATH"
+
+  sync:
+    needs: resolve
+    if: needs.resolve.outputs.pr != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # One writer per pull request. A queued run can be replaced by a newer one; every run converges on
+    # API state, so the newest run (or the scheduled reconcile) still produces the right result.
+    concurrency:
+      group: g2view-contributor-${{ github.repository }}-${{ needs.resolve.outputs.pr }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/${{ env.DEFAULT_BRANCH }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: sim/scripts/contributor_view.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: synthetos/g2emu
+          ref: ${{ env.TOOLS_COMMIT }}
+          path: publisher
+          persist-credentials: false
+      - name: Publish or remove the contributor view
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          G2VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
+          PR_NUMBER: ${{ needs.resolve.outputs.pr }}
+        run: >-
+          python3 -I trusted/sim/scripts/contributor_view.py sync --pr "$PR_NUMBER"
+          --tools publisher/check --default-branch "$DEFAULT_BRANCH"
+
+  reconcile:
+    if: vars.G2VIEW_CONTRIBUTOR_PREVIEWS == 'true' && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: g2view-contributor-reconcile-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/${{ env.DEFAULT_BRANCH }}
+          path: trusted
+          persist-credentials: false
+          sparse-checkout: sim/scripts/contributor_view.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: synthetos/g2emu
+          ref: ${{ env.TOOLS_COMMIT }}
+          path: publisher
+          persist-credentials: false
+      - name: Remove expired and unwanted contributor views
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          G2VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
+        run: >-
+          python3 -I trusted/sim/scripts/contributor_view.py reconcile
+          --tools publisher/check --default-branch "$DEFAULT_BRANCH"
