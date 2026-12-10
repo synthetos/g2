@@ -250,6 +250,8 @@ stat_t cm_arc_feed(const float target[], const bool target_f[],     // target en
         return (cm_alarm(status, "arc soft_limits"));       // throw an alarm
     }
 
+    // Validation needs the commanded helix endpoint; generation starts at the current depth.
+    cm->arc.gm.target[cm->arc.linear_axis] = cm->arc.position[cm->arc.linear_axis];
     cm_cycle_start();                                       // if not already started
     cm->arc.run_state = BLOCK_ACTIVE;                       // enable arc to be run from the callback
     cm_update_model_position();
@@ -357,7 +359,6 @@ static stat_t _compute_arc(const bool radius_f)
     cm->arc.segment_linear_travel = cm->arc.linear_travel / cm->arc.segments;
     cm->arc.center_0 = cm->arc.position[cm->arc.plane_axis_0] - sin(cm->arc.theta) * cm->arc.radius;
     cm->arc.center_1 = cm->arc.position[cm->arc.plane_axis_1] - cos(cm->arc.theta) * cm->arc.radius;
-    cm->arc.gm.target[cm->arc.linear_axis] = cm->arc.position[cm->arc.linear_axis];    // initialize the linear target
     return (STAT_OK);
 }
 
@@ -508,87 +509,91 @@ static float _estimate_arc_time (float arc_time)
 /*
  * _test_arc_soft_limits() - return error code if soft limit is exceeded
  *
- *  Test if arc extends beyond arc plane boundaries set in soft limits.
- *
- *  The arc starting position (P) and target (T) define 2 points that divide the
- *  arc plane into 9 rectangles. The center of the arc is (C). P and T define the
- *  endpoints of two possible arcs; one that is less than or equal to 180 degrees (acute)
- *  and one that is greater than 180 degrees (obtuse), depending on the location of (C).
- *
- *  -------------------------------  plane boundaries in X and Y
- *  |         |         |         |
- *  |    1    |    2    |    3    |
- *  |                   |         |
- *  --------- P -------------------
- *  |                   |         |
- *  |    4    |    5    |    6    |
- *  |         |                   |
- *  ------------------- T ---------
- *  |        C|                   |  C shows one of many possible center locations
- *  |    7    |    8    |    9    |
- *  |         |         |         |
- *  -------------------------------
- *
- *  C will fall along a diagonal bisecting 7, 5 and 3, but there is some tolerance in the
- *  circle algorithm that allows C to deviate from the centerline slightly. As the centerline
- *  approaches the line connecting S and T the acute arcs will be "above" S and T in sections
- *  5 or 3, and the obtuse arcs will be "below" in sections 5 or 7. But it's simpler, because
- *  we know that the arc is > 180 degrees (obtuse) if the angular travel value is > pi.
- *
- *  The example below only tests the X axis (0 axis), but testing the other axis is similar
- *
- *    (1) If Cx <= Px and arc is acute; no test is needed
- *
- *    (2) If Cx <= Px and arc is obtuse; test if the radius is greater than
- *          the distance from Cx to the negative X boundary
- *
- *    (3) If Px < Cx < Tx and arc is acute; test if the radius is greater than
- *          the distance from Cx to the positive X boundary
- *
- *    (4) If Px < Cx < Tx and arc is obtuse; test if the radius is greater than
- *          the distance from Cx to the positive X boundary
- *
- *  The arc plane is defined by 0 and 1 depending on G17/G18/G19 plane selected,
- *  corresponding to arc planes XY, XZ, YZ, respectively.
- *
- *  Must be called with all the following set in the arc struct
- *    -    arc starting position (arc.position)
- *    - arc ending position (arc.gm.target)
- *    - arc center (arc.center_0, arc.center_1)
- *    - arc.radius (arc.radius)
- *    - arc angular travel in radians (arc.angular_travel)
- *    - max and min travel in axis 0 and axis 1 (in cm struct)
+ *  Reject the entire swept path before activating arc generation. Work in machine
+ *  coordinates after _compute_arc(), while gm.target still holds the helix endpoint.
+ *  Circle extrema occur at cardinal angles; chord interiors stay within their
+ *  endpoint bounds. This does not compensate for floating-point drift in generation.
  */
-/*
-static stat_t _test_arc_soft_limit_plane_axis(float center, uint8_t plane_axis)
-{
-    if (center <= arc.position[plane_axis]) {
-        if (arc.angular_travel < M_PI) {                            // case (1)
-            return (STAT_OK);
-        }
-        if ((center - arc.radius) < cm->a[plane_axis].travel_min) {    // case (2)
-            return (STAT_SOFT_LIMIT_EXCEEDED);
-        }
-    }
-    if ((center + arc.radius) > cm->a[plane_axis].travel_max) {        // cases (3) and (4)
-        return (STAT_SOFT_LIMIT_EXCEEDED);
-    }
-    return(STAT_OK);
-}
-*/
 static stat_t _test_arc_soft_limits()
 {
-/*
-    if (cm->soft_limit_enable == true) {
-
-        // Test if target falls outside boundaries. This is a 3 dimensional test
-        // so it also checks the linear axis of the arc (helix axis)
-        ritorno(cm_test_soft_limits(arc.gm.target));
-
-        // test arc extents
-        ritorno(_test_arc_soft_limit_plane_axis(arc.center_0, arc.plane_axis_0));
-        ritorno(_test_arc_soft_limit_plane_axis(arc.center_1, arc.plane_axis_1));
+    if (!cm->soft_limit_enable) {
+        return (STAT_OK);
     }
-*/
-    return(STAT_OK);
+
+    const auto &arc = cm->arc;
+    const float turn = 2 * M_PI;
+    const float sweep = fabsf(arc.angular_travel);
+    const float direction = (arc.angular_travel < 0) ? -1 : 1;
+
+    for (uint8_t axis = AXIS_X; axis <= AXIS_Z; axis++) {
+        if (!cm->homed[axis] || fp_EQ(cm->a[axis].travel_min, cm->a[axis].travel_max)) {
+            continue;
+        }
+
+        const bool check_min = (fabs(cm->a[axis].travel_min) <= DISABLE_SOFT_LIMIT);
+        const bool check_max = (fabs(cm->a[axis].travel_max) <= DISABLE_SOFT_LIMIT);
+
+        // The helix axis is linear. Its endpoints bound all intermediate depths.
+        float low = std::min(arc.position[axis], arc.gm.target[axis]);
+        float high = std::max(arc.position[axis], arc.gm.target[axis]);
+        if ((axis == arc.plane_axis_0) || (axis == arc.plane_axis_1)) {
+            const bool first = (axis == arc.plane_axis_0);
+            // Use the specified center, not the generator's trigonometric
+            // reconstruction, which can shift a boundary-touching circle by an ULP.
+            const float center = arc.position[axis] + arc.ijk_offset[axis];
+
+            // Most arcs fit without examining the sweep. Include the commanded
+            // endpoints too: their radii need not match the circle radius exactly.
+            const float circle_low = std::min(low, center - arc.radius);
+            const float circle_high = std::max(high, center + arc.radius);
+            if ((!check_min || circle_low >= cm->a[axis].travel_min) &&
+                (!check_max || circle_high <= cm->a[axis].travel_max)) {
+                continue;
+            }
+            if (sweep >= turn) {
+                // A full turn reaches the whole box; no angle tests are needed.
+                low = circle_low;
+                high = circle_high;
+            } else {
+                // Include the generated circle endpoints as well as the commanded
+                // endpoint: center-format arcs permit unequal endpoint radii.
+                const float end = arc.theta + arc.angular_travel;
+                const float start_position = center + arc.radius * (first ? sinf(arc.theta) : cosf(arc.theta));
+                const float end_position = center + arc.radius * (first ? sinf(end) : cosf(end));
+                low = std::min(low, std::min(start_position, end_position));
+                high = std::max(high, std::max(start_position, end_position));
+
+                // Coordinates are center + radius*sin(theta), center + radius*cos(theta).
+                // Include an extremum only if the directed partial sweep reaches it.
+                for (uint8_t maximum = 0; maximum < 2; maximum++) {
+                    const float angle = first ? (maximum ? M_PI / 2 : -M_PI / 2)
+                                              : (maximum ? 0 : M_PI);
+                    float distance = direction * (angle - arc.theta);
+                    // Both angles lie in [-pi,pi], so one wrap is sufficient.
+                    if (distance < 0) {
+                        distance += turn;
+                    } else if (distance >= turn) {
+                        distance -= turn;
+                    }
+                    if (distance <= sweep) {
+                        if (maximum) {
+                            high = std::max(high, center + arc.radius);
+                        } else {
+                            low = std::min(low, center - arc.radius);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Each boundary can be disabled independently. Return a status only; the
+        // caller cancels the arc and raises one alarm before any chord is queued.
+        if (check_min && (low < cm->a[axis].travel_min)) {
+            return (STAT_SOFT_LIMIT_EXCEEDED_XMIN + 2 * axis);
+        }
+        if (check_max && (high > cm->a[axis].travel_max)) {
+            return (STAT_SOFT_LIMIT_EXCEEDED_XMAX + 2 * axis);
+        }
+    }
+    return (STAT_OK);
 }

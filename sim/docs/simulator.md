@@ -609,8 +609,9 @@ applies only to planner command arrays and does not bypass either JSON path.
 
 ### Soft-limit cases
 
-See [soft-limit regression cases](soft-limit-tests.md) for the 20 additional programs, two soft-limit
-defect candidates, and newly exercised sanitizer finding 30. The motion-limit violation set is unchanged.
+See [soft-limit regression cases](soft-limit-tests.md) for the 20 additional programs, the arc
+prevalidation fix and its box-inside fast path, the remaining linear disabled-boundary defect,
+and sanitizer finding 30. The motion-limit violation set is unchanged.
 
 ### Compiler-dependent overlap diagnostics
 
