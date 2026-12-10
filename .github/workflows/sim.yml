@@ -88,8 +88,8 @@ jobs:
             --store sim/build/view-objects --out sim/build/run-summary.json --lod --jobs 6 \
             --source-root "$PWD" --repository "$RUN_REPOSITORY" --commit "$RUN_COMMIT" \
             --base-commit "$(git -C ../motion-base rev-parse HEAD)" --event "$GITHUB_EVENT_PATH"
-      # Fork runs retain the same files as untrusted data. Only g2view-contributor reads them,
-      # from the base repository, and only for a pull request a maintainer labeled publish-g2view.
+      # Pull request runs (either origin) retain the same files as untrusted data. Only sim-contributor.yml
+      # reads them, from the default branch, and only for a pull request a maintainer labeled publish-g2view.
       - name: Retain publisher inputs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -152,17 +152,18 @@ jobs:
 
   publish-motion:
     needs: regression
-    if: always() && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    # Pushes and manual runs only. A pull request's view, from this repository or a fork, is published
+    # by sim-contributor.yml and only after a maintainer applies the publish-g2view label.
+    if: always() && !cancelled() && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
-      group: motion-comment-${{ github.repository }}-${{ github.event.pull_request.number || github.run_id }}
+      group: motion-publish-${{ github.repository }}-${{ github.run_id }}
       cancel-in-progress: false
     continue-on-error: true
     permissions:
       contents: read
       id-token: write
-      pull-requests: write
     steps:
       # No checkout or execution of the tested firmware/artifact in this job.
       # Reviewed tools: publish this g2emu commit before merging this workflow.
@@ -220,18 +221,3 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('published=true\n')
           PYPUBLISH
-
-      - name: Update motion pull request comment
-        if: always() && github.event_name == 'pull_request' && steps.publish.outputs.published == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          G2VIEW_PR_NUMBER: ${{ github.event.pull_request.number }}
-          VIEW_SERVICE: ${{ vars.G2VIEW_SERVICE }}
-        run: |
-          if test -f inputs/run-summary.json; then
-            python3 publisher/check/comment.py --summary inputs/run-summary.json \
-              --service "$VIEW_SERVICE" --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          else
-            echo 'Comment unavailable: regression produced no summary'
-          fi

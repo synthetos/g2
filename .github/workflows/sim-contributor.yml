@@ -1,16 +1,20 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (c) 2026 Riley Porter
 #
-# Publishes a fork pull request's motion view only after a maintainer applies the publish-g2view label,
-# and removes it on label removal, close, a newer push or 14 days after publication.
-# Same-repository pull requests are published by g2core-sim (sim.yml) and are not touched here.
+# Publishes a pull request's motion view, from this repository or a fork, only after a maintainer applies
+# the publish-g2view label, and removes it on label removal or close. A newer commit replaces it once its
+# simulation succeeds; the view period ends 14 days after first publication under the label.
+# Unlabeled pull requests are simulated by g2core-sim (sim.yml) and nothing is published.
 #
 # Disabled unless the repository variable G2VIEW_CONTRIBUTOR_PREVIEWS is 'true'. Do not enable it before
-# the g2view service implements the contributor area, revocation and expiry routes
-# (sim/docs/contributor-views.md). workflow_run and schedule run only from the default branch.
+# the g2view contributor routes are deployed and this file is named in the service's allow-list entry
+# (sim/docs/contributor-views.md). workflow_run and schedule run only from the default branch. The service
+# requires this file name and the default branch in the identity token: do not move the jobs into a
+# reusable workflow defined elsewhere.
 #
-# Trust: nothing from a pull request's head is checked out or executed. The decision code comes from the
-# default branch, the publisher from a pinned g2emu commit; the fork's artifact is parsed as data only.
+# Trust: nothing from a pull request's head is checked out or executed. The decision and publication code
+# comes from the default branch, the verifier and renderer helpers from a pinned g2emu commit; the
+# artifact is parsed as data only.
 name: g2view-contributor
 
 on:
@@ -26,7 +30,7 @@ on:
 permissions: {}
 
 env:
-  # Reviewed g2emu publisher tools (the same commit sim.yml pins).
+  # Reviewed g2emu helpers (the same commit sim.yml and the sim/tools submodule pin).
   TOOLS_COMMIT: a10da1717d2372a0f5629b670a484a39c8f08fd0
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
 
@@ -34,10 +38,8 @@ jobs:
   resolve:
     if: >-
       vars.G2VIEW_CONTRIBUTOR_PREVIEWS == 'true' &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
-        github.event.workflow_run.head_repository.full_name != github.repository) ||
+      ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
        (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name != github.repository &&
         (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) && github.event.label.name == 'publish-g2view' ||
          !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) &&
          contains(github.event.pull_request.labels.*.name, 'publish-g2view'))))

@@ -67,9 +67,10 @@ it is not approval to bless every observation. Existing entries identify the sou
 stop cause. Commit the fix, reproducer and reviewed references together, then rerun the complete recipe.
 Do not commit generated captures, metadata or seam traces.
 
-## Motion views for fork pull requests
+## Motion views for pull requests
 
-A fork's simulation is published to the viewer only after a maintainer labels it `publish-g2view`. See
+A pull request's simulation, from this repository or a fork, is published to the viewer only after a maintainer
+labels it `publish-g2view`. Pushes to the default branch are published as before. See
 [contributor views](docs/contributor-views.md) for the trust boundary, retention, cost and activation.
 
 ## Sanitizer diagnostics and runtime
